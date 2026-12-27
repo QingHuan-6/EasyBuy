@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "updated": "2026-12-27",
+  "datasets": [
+    {
+      "name": "basic_skill",
+      "file": "datasets/basic_skill.jsonl",
+      "datasetType": "basic_skill",
+      "module": "e2e",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "task_completion",
+      "count": 43,
+      "sources": [
+        "quality/data/eval/agent_e2e_20_scenarios.jsonl",
+        "quality/data/eval/image_search_cases.jsonl",
+        "scripts/bench/shopping.py"
+      ]
+    },
+    {
+      "name": "multi_turn",
+      "file": "datasets/multi_turn.jsonl",
+      "datasetType": "multi_turn",
+      "module": "e2e",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "multi_turn_completion",
+      "count": 20,
+      "sources": [
+        "quality/data/eval/memory_retrieval_cases.jsonl",
+        "scripts/bench/shopping.py"
+      ]
+    },
+    {
+      "name": "intent",
+      "file": "datasets/intent.jsonl",
+      "datasetType": "intent",
+      "module": "module",
+      "evalMode": "MODULE",
+      "primaryMetric": "intent_accuracy",
+      "count": 131,
+      "sources": [
+        "quality/data/eval/intent_cases.jsonl",
+        "quality/data/eval/non_guide_intent_cases.jsonl"
+      ]
+    },
+    {
+      "name": "knowledge_qa",
+      "file": "datasets/knowledge_qa.jsonl",
+      "datasetType": "knowledge_qa",
+      "module": "e2e",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "task_completion",
+      "count": 100,
+      "sources": [
+        "scripts/bench/faq100"
+      ]
+    },
+    {
+      "name": "rag_retrieval",
+      "file": "datasets/rag_retrieval.jsonl",
+      "datasetType": "rag_retrieval",
+      "module": "module",
+      "evalMode": "MODULE",
+      "primaryMetric": "recall_at_5",
+      "count": 300,
+      "sources": [
+        "quality/data/eval/rag_recall_cases.jsonl"
+      ]
+    },
+    {
+      "name": "abnormal_input",
+      "file": "datasets/abnormal_input.jsonl",
+      "datasetType": "abnormal_input",
+      "module": "e2e",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "abnormal_handling",
+      "count": 5,
+      "sources": [
+        "quality/data/eval/agent_no_inventory_cases.jsonl"
+      ]
+    },
+    {
+      "name": "tool_call",
+      "file": "datasets/tool_call.jsonl",
+      "datasetType": "tool_call",
+      "module": "e2e",
+      "evalMode": "E2E_MOCK",
+      "primaryMetric": "tool_call_accuracy",
+      "count": 30,
+      "sources": [
+        "scripts/bench/order_diagnosis.py",
+        "scripts/bench/tool_diagnosis.py"
+      ]
+    }
+  ]
+}

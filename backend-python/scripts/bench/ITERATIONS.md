@@ -9,6 +9,7 @@
 |RAG 检索|阶段性完成：保留[商品基线](RAG_DIAGNOSIS.md)、[按 ID 批量读取](RAG_PERF_01.md)和 [FAQ100 消融](faq100/ABLATION.md)|硬过滤软加权、预算合规暂缓（2026-12-27 按用户决定：项目本质是 Agent 导购，商品检索做到够用即可）；图文联合检索待评测|
 |RAG 评测数据集自动生成|待开发|从商品资料、FAQ 和评价生成查询，关联来源与候选标签，检查重复、泄漏和可回答性|
 |RAG Bad Case 自动归因|待开发|结合逐阶段候选、排名与 Trace，定位目标片段首次丢失或降序的环节，输出可回放报告|
+|统一评测框架|阶段 0/1 MVP 完成：统一用例格式、7 数据集 629 条转换、首份质量/成本/性能报告（[scripts/eval/](../../scripts/eval/README.md)）|下一步：runner 接 Trace 补模块级指标与 error-skip；补异常/多意图/模糊/长对话评测集；Judge 与自动生成|
 |短期与长期记忆|已完成[源码调研](memory/SOURCE_REVIEW.md)、[首轮诊断](memory/README.md)、[阶段 2–7 对照](memory/V2.md)和 [MySQL 持久化](memory/PERSISTENCE.md)|按账号启用，保留 14 项专项验证|
 |工具调用可靠性|已完成[故障诊断](TOOL_DIAGNOSIS.md)、[七类购物车问题修复与同事务回执](TOOL_FIX.md)、[回执开关对照、真实模型 30 条、留出集与订单支付边界验证](RECEIPT_VERIFY.md)及目标解析结构化兜底|留出集扩至 30 条后 30/30 通过（开发集，非盲测）；后续另写独立盲测留出集与误拦监控|
 |执行进度展示|已完成[滚动执行记录](../../app/agent/progress.py)与[专项测试](../../tests/test_execution_progress.py)，非集成回归 234 通过；2026-12-27 模拟器实测正常搜索路径滚动与计时正常|失败/授权拦截界面样式未复测|

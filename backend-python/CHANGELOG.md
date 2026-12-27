@@ -4,6 +4,13 @@
 
 截至 2026-12-27，按最近改动优先排列。本文汇总已落地的主要改动，不代替 Git 历史。[迭代计划](scripts/bench/ITERATIONS.md)单独记录待验证的方案。后续每次改动补记问题、方案、代码、验证口径、代价和回退方式。
 
+## 2026-12-27 · 统一评测格式与首份多指标报告（阶段 0/1 MVP）
+
+- **问题**：现有评测资产各写各的格式（30 购物任务、30 留出、32 故障注入、131 意图、100 知识问答、300 检索、10 记忆），只报“通过/失败”，没法用同一套用例同时算任务、路由、意图、工具、成本、性能多个指标，也没法按“模块化 + 主指标 + 诊断指标”讲清楚。
+- 方案：新增 [scripts/eval/](scripts/eval/README.md)：[schema.py](scripts/eval/schema.py) 统一用例格式（`expected` 选填、未填项不进分母、每种 datasetType 一个主指标）；[convert.py](scripts/eval/convert.py) 把 7 类现有资产转成 `quality/agent_eval/datasets/*.jsonl` + `registry.json`，老脚本与老数据集不动；[report.py](scripts/eval/report.py) 复用 `shopping.grade` 判定通过，生成质量/成本/性能三栏报告到 `quality/agent_eval/runs/`。
+- 验证：转换得到 7 个数据集共 629 条（basic_skill 43 / multi_turn 20 / intent 131 / knowledge_qa 100 / rag_retrieval 300 / abnormal_input 5 / tool_call 30），schema 校验与去重通过；[test_eval_schema.py](tests/test_eval_schema.py) 4 项通过；`report.py --bench-run parallel-tail-on` 覆盖 30 条（20 基础技能 + 10 多轮）全部通过，task_completion 100%、multi_turn_completion 100%，成本 217 次调用 / 140,473 tokens / 0.09944 元，性能 ttft 4135/7047ms、message_end 7406/13000ms、after_content 1699/2187ms，与旧 `report.py` 完全一致。
+- 局限：MVP 只评估现有运行覆盖的 30 条；模块级指标（路由/意图/工具/记忆）、error-skip、Judge、自动生成待后续阶段；非集成全量 245 通过、38 跳过。
+
 ## 2026-12-27 · 目标解析改为结构化校验兜底
 
 - **问题**：用户换一种说法（“食盐先别删，数量改成2件”“把晾衣架从车里删掉”）时，后端目标解析规则认不出商品名，把模型已经选对的条目也拒绝了——留出集 10 条错拦 4 条；另有 2 条被授权判定的跨标点否定误伤。

@@ -1,0 +1,191 @@
+{
+  "bench_run": "parallel-tail-on",
+  "overall": {
+    "cases": 30,
+    "passed": 30,
+    "passRate": 1.0,
+    "errors": 0,
+    "quality": {},
+    "cost": {
+      "model_calls": 217,
+      "avg_model_calls_per_turn": 5.42,
+      "total_tokens": 140473,
+      "recorded_cny": 0.09944
+    },
+    "performance": {
+      "ttft_ms": {
+        "n": 40,
+        "mean": 4135,
+        "p95": 7047
+      },
+      "message_end_ms": {
+        "n": 40,
+        "mean": 7406,
+        "p95": 13000
+      },
+      "after_content_ms": {
+        "n": 40,
+        "mean": 1699,
+        "p95": 2187
+      }
+    }
+  },
+  "by_dataset": {
+    "basic_skill": {
+      "cases": 20,
+      "passed": 20,
+      "passRate": 1.0,
+      "errors": 0,
+      "quality": {},
+      "cost": {
+        "model_calls": 124,
+        "avg_model_calls_per_turn": 6.2,
+        "total_tokens": 89327,
+        "recorded_cny": 0.06344
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 20,
+          "mean": 5096,
+          "p95": 7047
+        },
+        "message_end_ms": {
+          "n": 20,
+          "mean": 8570,
+          "p95": 13000
+        },
+        "after_content_ms": {
+          "n": 20,
+          "mean": 1580,
+          "p95": 2000
+        }
+      }
+    },
+    "multi_turn": {
+      "cases": 10,
+      "passed": 10,
+      "passRate": 1.0,
+      "errors": 0,
+      "quality": {},
+      "cost": {
+        "model_calls": 93,
+        "avg_model_calls_per_turn": 4.65,
+        "total_tokens": 51146,
+        "recorded_cny": 0.036
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 20,
+          "mean": 3174,
+          "p95": 5172
+        },
+        "message_end_ms": {
+          "n": 20,
+          "mean": 6242,
+          "p95": 11141
+        },
+        "after_content_ms": {
+          "n": 20,
+          "mean": 1818,
+          "p95": 2187
+        }
+      }
+    }
+  },
+  "by_scene": {
+    "guide_search": {
+      "cases": 10,
+      "passed": 10,
+      "passRate": 1.0,
+      "errors": 0,
+      "quality": {},
+      "cost": {
+        "model_calls": 64,
+        "avg_model_calls_per_turn": 6.4,
+        "total_tokens": 52966,
+        "recorded_cny": 0.03248
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 10,
+          "mean": 5313,
+          "p95": 8828
+        },
+        "message_end_ms": {
+          "n": 10,
+          "mean": 10978,
+          "p95": 16797
+        },
+        "after_content_ms": {
+          "n": 10,
+          "mean": 1878,
+          "p95": 2359
+        }
+      }
+    },
+    "cart_edit": {
+      "cases": 10,
+      "passed": 10,
+      "passRate": 1.0,
+      "errors": 0,
+      "quality": {},
+      "cost": {
+        "model_calls": 60,
+        "avg_model_calls_per_turn": 6.0,
+        "total_tokens": 36361,
+        "recorded_cny": 0.03096
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 10,
+          "mean": 4880,
+          "p95": 6438
+        },
+        "message_end_ms": {
+          "n": 10,
+          "mean": 6163,
+          "p95": 8172
+        },
+        "after_content_ms": {
+          "n": 10,
+          "mean": 1283,
+          "p95": 1734
+        }
+      }
+    },
+    "multi_turn_add_cart": {
+      "cases": 10,
+      "passed": 10,
+      "passRate": 1.0,
+      "errors": 0,
+      "quality": {},
+      "cost": {
+        "model_calls": 93,
+        "avg_model_calls_per_turn": 4.65,
+        "total_tokens": 51146,
+        "recorded_cny": 0.036
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 20,
+          "mean": 3174,
+          "p95": 5172
+        },
+        "message_end_ms": {
+          "n": 20,
+          "mean": 6242,
+          "p95": 11141
+        },
+        "after_content_ms": {
+          "n": 20,
+          "mean": 1818,
+          "p95": 2187
+        }
+      }
+    }
+  },
+  "module_metrics": {
+    "status": "pending",
+    "note": "路由/意图/工具等模块级指标待接入 Trace（需要 MySQL）"
+  }
+}
