@@ -7,9 +7,9 @@
 ## 2026-12-27 · 目标解析改为结构化校验兜底
 
 - **问题**：用户换一种说法（“食盐先别删，数量改成2件”“把晾衣架从车里删掉”）时，后端目标解析规则认不出商品名，把模型已经选对的条目也拒绝了——留出集 10 条错拦 4 条；另有 2 条被授权判定的跨标点否定误伤。
-- 方案：改为“后端只做结构化校验、原话解析降级为兜底”：[cart_guard.py](app/agent/cart_guard.py) 新增 `resolve` 区分“词表未覆盖（parsed=False）”与“命中多个候选（歧义）”；`check` 先校验 `cart_item_id` 属于本轮购物车快照，原话能解析时仍要求与目标一致，解析不出时信任模型从快照中选择的条目，动作/字段/数量校验不变，重名歧义仍拒绝。[policy.py](app/agent/policy.py) 的 `_update_scope` 覆盖“暂时不要了/用不上，取消勾选”，并对 update 去掉只否定删除的分句。
-- 验证：[RECEIPT_VERIFY.md](scripts/bench/RECEIPT_VERIFY.md) 留出集 10 条回执开/关均 6/10 → **10/10**；固定 32 项故障断言不变（回执开虚报 0、关 7，错误终态 0、误拦 0）；原 30 条中 10 条购物车任务的授权与目标校验逐条通过；[test_cart_scope.py](tests/test_cart_scope.py)、[test_write_receipts.py](tests/test_write_receipts.py) 新增 7 项用例，非集成全量 241 通过、38 跳过；`SHOP_INTEGRATION=1` 260 通过、19 跳过。
-- 代价与局限：当原话超出词表且模型在快照中选错条目时不再拦截，依赖评测与留出集监控；重名/多规格仍拒绝；留出集人工构造非盲测。回退时还原两处校验逻辑即可（`SHOP_CART_RECEIPT` 开关不受影响）。
+- 方案：改为“后端只做结构化校验、原话解析降级为兜底”：[cart_guard.py](app/agent/cart_guard.py) 新增 `resolve` 区分“词表未覆盖（parsed=False）”与“命中多个候选（歧义）”；`check` 先校验 `cart_item_id` 属于本轮购物车快照，原话能解析时仍要求与目标一致，解析不出时信任模型从快照中选择的条目，动作/字段/数量校验不变，重名歧义仍拒绝。[policy.py](app/agent/policy.py) 的 `_update_scope` 覆盖“暂时不要了/用不上，取消勾选”，并对 update 去掉只否定删除的分句；同步补齐留出集暴露的措辞缺口：数量解析加“设成”，取消勾选识别“勾选去掉”倒装，删除授权词加“移出/清掉/清除”。
+- 验证：[RECEIPT_VERIFY.md](scripts/bench/RECEIPT_VERIFY.md) 留出集首版 10 条回执开/关均 6/10 → **10/10**；扩至 30 条后首轮 26/30，补齐上述 3 处措辞后两组均 **30/30**（开发集结果，非盲测）。固定 32 项故障断言不变（回执开虚报 0、关 7，错误终态 0、误拦 0）；原 30 条中 10 条购物车任务的授权与目标校验逐条通过；[test_cart_scope.py](tests/test_cart_scope.py)、[test_write_receipts.py](tests/test_write_receipts.py) 新增 7 项用例，非集成全量 241 通过、38 跳过；`SHOP_INTEGRATION=1` 260 通过、19 跳过。
+- 代价与局限：当原话超出词表且模型在快照中选错条目时不再拦截，依赖评测与留出集监控；重名/多规格仍拒绝；30 条留出集人工构造且失败原因已查看，不是盲测。回退时还原校验逻辑即可（`SHOP_CART_RECEIPT` 开关不受影响）。
 
 ## 2026-12-27 · 尾部并发配对实测
 

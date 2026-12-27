@@ -29,7 +29,7 @@ def number(s):
 
 def quantity(q):
     found = re.findall(
-        r"(?:改为|改成|调为|调成|设为|变为|数量为|数量到|要|留)\s*("
+        r"(?:改为|改成|调为|调成|设为|设成|变为|数量为|数量到|要|留)\s*("
         + NUMBER
         + r")|(?<!第)("
         + NUMBER
@@ -121,7 +121,7 @@ def check(q, action, name, args, items):
         return
     if parsed and len(ids) != 1:
         raise ValueError("请逐件确认要修改的商品。")
-    deselect = bool(re.search("取消(?:勾选|选中)|去掉勾选", q))
+    deselect = bool(re.search("取消(?:勾选|选中)|去掉勾选|(?:勾选|选中)去掉", q))
     select = bool(re.search("勾选|选中", q))
     if select:
         if (

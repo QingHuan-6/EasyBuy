@@ -8,7 +8,7 @@ from app.core.values import js
 writes = {
     "add_cart_item": "加购|加到|加入|放进|放到|放车|放购物车|拿.*车|再来",
     "update_cart_item": "改|调|选|件|份|结算|数量|再来|留|勾",
-    "delete_cart_item": "删|移除|不要了|去掉|拿掉",
+    "delete_cart_item": "删|移除|移出|清掉|清除|不要了|去掉|拿掉",
     "checkout": "结算|提交订单|下单|结账",
     "pay_order": "付款|支付",
     "cancel_order": "取消|撤单",
@@ -18,7 +18,7 @@ writes = {
 }
 
 
-_DESELECT = re.compile(r"取消(?:勾选|选中)|去掉勾选")
+_DESELECT = re.compile(r"取消(?:勾选|选中)|去掉勾选|(?:勾选|选中)去掉")
 _DENY = r"不要|别|不想|不用|不必|先不|不能|不许|能否|怎么|如何|能不能"
 
 
