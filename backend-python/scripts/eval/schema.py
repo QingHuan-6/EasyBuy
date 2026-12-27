@@ -110,4 +110,10 @@ def validate(case: dict) -> list[str]:
             for i, turn in enumerate(chain, 1):
                 if not isinstance(turn, dict) or not turn.get("userInput"):
                     errors.append(f"turn {i} missing userInput")
+                exp = turn.get("expected")
+                if exp is not None:
+                    if not isinstance(exp, dict):
+                        errors.append(f"turn {i} expected must be dict")
+                    elif set(exp) - EXPECTED_KEYS:
+                        errors.append(f"turn {i} unknown expected keys {sorted(set(exp) - EXPECTED_KEYS)}")
     return errors

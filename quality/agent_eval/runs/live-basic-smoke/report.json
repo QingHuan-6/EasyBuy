@@ -1,0 +1,223 @@
+{
+  "run": "D:\\AAMyprogram\\xzxg-shop\\quality\\agent_eval\\runs\\live-basic-smoke",
+  "label": "live-basic-smoke",
+  "trace_status": "ok",
+  "overall": {
+    "cases": 3,
+    "passed": 3,
+    "passRate": 1.0,
+    "errors": 0,
+    "module": {
+      "route_decision_accuracy": {
+        "applicable": 3,
+        "correct": 3,
+        "rate": 1.0
+      },
+      "intent_accuracy": {
+        "applicable": 1,
+        "correct": 1,
+        "rate": 1.0,
+        "skipped": 0
+      },
+      "tool_decision_accuracy": {
+        "applicable": 3,
+        "correct": 3,
+        "rate": 1.0,
+        "skipped": 0
+      },
+      "tool_call_success_rate": {
+        "calls": 6,
+        "ok_calls": 6,
+        "rate": 1.0
+      }
+    },
+    "cost": {
+      "model_calls": 20,
+      "avg_model_calls_per_turn": 6.67,
+      "total_tokens": 19753,
+      "recorded_cny": 0.01472
+    },
+    "performance": {
+      "ttft_ms": {
+        "n": 3,
+        "mean": 6963,
+        "p95": 7500
+      },
+      "message_end_ms": {
+        "n": 3,
+        "mean": 11828,
+        "p95": 15500
+      },
+      "after_content_ms": {
+        "n": 3,
+        "mean": 1683,
+        "p95": 2188
+      }
+    }
+  },
+  "by_dataset": {
+    "basic_skill": {
+      "cases": 3,
+      "passed": 3,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 3,
+          "correct": 3,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 1,
+          "correct": 1,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 3,
+          "correct": 3,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 6,
+          "ok_calls": 6,
+          "rate": 1.0
+        }
+      },
+      "cost": {
+        "model_calls": 20,
+        "avg_model_calls_per_turn": 6.67,
+        "total_tokens": 19753,
+        "recorded_cny": 0.01472
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 3,
+          "mean": 6963,
+          "p95": 7500
+        },
+        "message_end_ms": {
+          "n": 3,
+          "mean": 11828,
+          "p95": 15500
+        },
+        "after_content_ms": {
+          "n": 3,
+          "mean": 1683,
+          "p95": 2188
+        }
+      }
+    }
+  },
+  "by_scene": {
+    "guide_search": {
+      "cases": 2,
+      "passed": 2,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 2,
+          "correct": 2,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 2,
+          "correct": 2,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 4,
+          "ok_calls": 4,
+          "rate": 1.0
+        }
+      },
+      "cost": {
+        "model_calls": 14,
+        "avg_model_calls_per_turn": 7.0,
+        "total_tokens": 16108,
+        "recorded_cny": 0.01161
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 2,
+          "mean": 7460,
+          "p95": 7500
+        },
+        "message_end_ms": {
+          "n": 2,
+          "mean": 14164,
+          "p95": 15500
+        },
+        "after_content_ms": {
+          "n": 2,
+          "mean": 1930,
+          "p95": 2188
+        }
+      }
+    },
+    "cart_edit": {
+      "cases": 1,
+      "passed": 1,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 1,
+          "correct": 1,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 1,
+          "correct": 1,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 1,
+          "correct": 1,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 2,
+          "ok_calls": 2,
+          "rate": 1.0
+        }
+      },
+      "cost": {
+        "model_calls": 6,
+        "avg_model_calls_per_turn": 6.0,
+        "total_tokens": 3645,
+        "recorded_cny": 0.00312
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 1,
+          "mean": 5968,
+          "p95": 5968
+        },
+        "message_end_ms": {
+          "n": 1,
+          "mean": 7156,
+          "p95": 7156
+        },
+        "after_content_ms": {
+          "n": 1,
+          "mean": 1188,
+          "p95": 1188
+        }
+      }
+    }
+  },
+  "failed": [],
+  "elapsed_s": 15.7
+}

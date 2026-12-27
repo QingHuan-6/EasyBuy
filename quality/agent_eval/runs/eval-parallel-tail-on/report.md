@@ -1,10 +1,10 @@
-# 统一评测报告 · parallel-tail-on
+# 统一评测报告 · eval-parallel-tail-on
 
-来源运行：`.local/bench/runs/parallel-tail-on/final.jsonl`；通过判定复用 `shopping.grade`（与旧 `report.py` 口径一致）。
+来源：`D:\AAMyprogram\xzxg-shop\backend-python\.local\bench\runs\parallel-tail-on/final.jsonl`；Trace 状态：`ok`；通过判定复用 `shopping.grade`。
 
-## 质量
+## 质量（主指标）
 
-| 数据集 | 用例 | 通过 | 通过率（主指标） | 主指标 |
+| 数据集 | 用例 | 通过 | 通过率 | 主指标 |
 |---|---:|---:|---:|---|
 | basic_skill | 20 | 20 | 100.0% | task_completion |
 | multi_turn | 10 | 10 | 100.0% | multi_turn_completion |
@@ -14,6 +14,17 @@
 - guide_search：10/10（100.0%）
 - cart_edit：10/10（100.0%）
 - multi_turn_add_cart：10/10（100.0%）
+
+## 模块级诊断指标
+
+| 指标 | 适用用例 | 正确 | 比率 | 跳过（路由不匹配） |
+|---|---:|---:|---:|---:|
+| 路由决策准确率 | 30 | 30 | 100.0% | 0 |
+| 意图识别准确率 | 20 | 20 | 100.0% | 0 |
+| 工具决策准确率 | 30 | 30 | 100.0% | 0 |
+| 工具调用成功率 | 44 次调用 | 44 | 100.0% | - |
+
+> 口径：路由不匹配时，意图/工具指标标 skipped，不计入分子分母，只在路由准确率里扣分；没填写的预期项不进入分母。
 
 ## 成本
 
@@ -28,11 +39,12 @@
 | 整轮结束 message_end | 40 | 7406 | 13000 |
 | 正文结束→message_end | 40 | 1699 | 2187 |
 
-## 模块级指标
+## 失败用例
 
-待接入：路由/意图/工具等模块级指标待接入 Trace（需要 MySQL）
+无
 
 ## 局限
 
-- 本次只覆盖 `parallel-tail-on` 运行中的 30 条（20 基础技能 + 10 多轮）；其余用例（应答/图片/无库存/意图/知识/故障注入）待 runner 接入。
-- 成本中的 `recorded_cny` 只统计返回了费用字段的调用。
+- 当前只覆盖 `basic_skill` / `multi_turn` 中购物任务与多轮加购的 30 条；其余数据集（意图/知识/检索/故障注入/无库存/应答）待 runner 接入。
+- 工具调用成功率按期望工具的调用次数统计；路由错误时下游指标已跳过。
+- 成本 `recorded_cny` 只统计返回了费用字段的调用。

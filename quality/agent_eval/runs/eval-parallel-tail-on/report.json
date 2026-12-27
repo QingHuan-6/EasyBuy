@@ -1,11 +1,36 @@
 {
-  "bench_run": "parallel-tail-on",
+  "run": "D:\\AAMyprogram\\xzxg-shop\\backend-python\\.local\\bench\\runs\\parallel-tail-on",
+  "label": "eval-parallel-tail-on",
+  "trace_status": "ok",
   "overall": {
     "cases": 30,
     "passed": 30,
     "passRate": 1.0,
     "errors": 0,
-    "quality": {},
+    "module": {
+      "route_decision_accuracy": {
+        "applicable": 30,
+        "correct": 30,
+        "rate": 1.0
+      },
+      "intent_accuracy": {
+        "applicable": 20,
+        "correct": 20,
+        "rate": 1.0,
+        "skipped": 0
+      },
+      "tool_decision_accuracy": {
+        "applicable": 30,
+        "correct": 30,
+        "rate": 1.0,
+        "skipped": 0
+      },
+      "tool_call_success_rate": {
+        "calls": 44,
+        "ok_calls": 44,
+        "rate": 1.0
+      }
+    },
     "cost": {
       "model_calls": 217,
       "avg_model_calls_per_turn": 5.42,
@@ -36,7 +61,30 @@
       "passed": 20,
       "passRate": 1.0,
       "errors": 0,
-      "quality": {},
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 20,
+          "correct": 20,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 20,
+          "correct": 20,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 34,
+          "ok_calls": 34,
+          "rate": 1.0
+        }
+      },
       "cost": {
         "model_calls": 124,
         "avg_model_calls_per_turn": 6.2,
@@ -66,7 +114,30 @@
       "passed": 10,
       "passRate": 1.0,
       "errors": 0,
-      "quality": {},
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 10,
+          "ok_calls": 10,
+          "rate": 1.0
+        }
+      },
       "cost": {
         "model_calls": 93,
         "avg_model_calls_per_turn": 4.65,
@@ -98,7 +169,30 @@
       "passed": 10,
       "passRate": 1.0,
       "errors": 0,
-      "quality": {},
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 14,
+          "ok_calls": 14,
+          "rate": 1.0
+        }
+      },
       "cost": {
         "model_calls": 64,
         "avg_model_calls_per_turn": 6.4,
@@ -128,7 +222,30 @@
       "passed": 10,
       "passRate": 1.0,
       "errors": 0,
-      "quality": {},
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 20,
+          "ok_calls": 20,
+          "rate": 1.0
+        }
+      },
       "cost": {
         "model_calls": 60,
         "avg_model_calls_per_turn": 6.0,
@@ -158,7 +275,30 @@
       "passed": 10,
       "passRate": 1.0,
       "errors": 0,
-      "quality": {},
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
+        },
+        "intent_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 10,
+          "ok_calls": 10,
+          "rate": 1.0
+        }
+      },
       "cost": {
         "model_calls": 93,
         "avg_model_calls_per_turn": 4.65,
@@ -184,8 +324,5 @@
       }
     }
   },
-  "module_metrics": {
-    "status": "pending",
-    "note": "路由/意图/工具等模块级指标待接入 Trace（需要 MySQL）"
-  }
+  "failed": []
 }

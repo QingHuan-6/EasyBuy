@@ -1,17 +1,20 @@
-"""统一评测：从现有评测运行结果生成多指标报告（质量/成本/性能）。
+"""统一评测：从评测运行结果生成多指标报告（质量/成本/性能）。
 
-MVP 只评估 basic_skill / multi_turn 两个端到端数据集，复用 scripts.bench.shopping.grade
-做通过判定，保证与旧 report.py 口径一致；模块级指标待 runner 接入 Trace 后补齐。
-用法：python -X utf8 -m scripts.eval.report --bench-run parallel-tail-on
+- 通过判定复用 scripts.bench.shopping.grade（与旧 report.py 口径一致）
+- 模块级指标从 agent_trace_events 读取：路由 / 意图 / 工具调用（路由错时下游指标 skipped）
+- 用法：
+    python -X utf8 -m scripts.eval.report --bench-run parallel-tail-on
+    python -X utf8 -m scripts.eval.report --run-dir <任意含 final.jsonl 的目录>
 """
 
 import argparse
 import json
+import os
 import statistics
 from decimal import Decimal
 from pathlib import Path
 
-from scripts.bench import shopping
+from scripts.eval import graders
 from scripts.eval.schema import PRIMARY_METRIC
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,33 +53,31 @@ def cost_of(usage):
     return total, frames
 
 
-def grade_case(case, row):
-    """复用旧 grader 做通过判定；非 shopping 来源的用例返回 None（本次运行未覆盖）。"""
-    legacy = case.get("meta", {}).get("legacy")
-    if not legacy or case["meta"].get("kind") not in {"search", "multi", "cart"}:
-        return None
-    turns = row["turns"]
-    cart = turns[-1].get("cart", {})
-    passed = shopping.grade(legacy, turns, cart, row.get("orders", 0))
-    assert passed == row["passed"], case["id"]
-    return passed
-
-
-def evaluate(bench_run):
-    run_dir = RUNS / bench_run
+def evaluate(run_dir, label=None):
+    run_dir = Path(run_dir)
+    if not run_dir.exists():
+        run_dir = RUNS / str(run_dir)
     rows = {r["id"]: r for r in read_jsonl(run_dir / "final.jsonl")}
     cases = []
     for name in ("basic_skill", "multi_turn"):
         cases.extend(read_jsonl(EVAL_ROOT / "datasets" / f"{name}.jsonl"))
+    cases = [c for c in cases if c["id"] in rows]
+
+    run_ids = [
+        t.get("run_id") for c in cases for t in rows[c["id"]]["turns"] if t.get("run_id")
+    ]
+    os.environ.setdefault("SHOP_DB", "xzxg_bench_v1")
+    trace_status = "ok"
+    try:
+        trace = graders.fetch_trace(run_ids)
+    except Exception as exc:  # 数据库不可用时降级，只出端到端指标
+        trace = {}
+        trace_status = f"unavailable: {type(exc).__name__}"
 
     results = []
     for c in cases:
-        row = rows.get(c["id"])
-        if row is None:
-            continue
-        passed = grade_case(c, row)
-        if passed is None:
-            continue
+        row = rows[c["id"]]
+        graded = graders.grade_case(c, row, trace)
         turns = row["turns"]
         usage = [u for t in turns for u in t.get("usage", [])]
         cost, cost_frames = cost_of(usage)
@@ -88,11 +89,12 @@ def evaluate(bench_run):
                 sceneName=c["sceneName"],
                 datasetType=c["datasetType"],
                 primaryMetric=PRIMARY_METRIC[c["datasetType"]],
-                status="pass" if passed else "fail",
+                status=graded["primary"]["status"],
                 error="",
+                diagnostics=graded["diagnostics"],
+                skipped=graded["skipped"],
                 cost=dict(
                     model_calls=sum(len(t.get("roles", [])) for t in turns),
-                    tool_calls=None,
                     total_tokens=sum(u.get("total_tokens", 0) for u in usage),
                     recorded_cny=float(cost),
                     cost_frames=cost_frames,
@@ -104,6 +106,48 @@ def evaluate(bench_run):
                     after_content_ms=after,
                 ),
             )
+        )
+
+    def module_stats(rows_):
+        def count(key, wanted):
+            return sum(1 for r in rows_ if r["diagnostics"][key].get("status") == wanted)
+
+        route_ok, route_fail = count("route", "ok"), count("route", "fail")
+        intent_ok, intent_fail = count("intent", "ok"), count("intent", "fail")
+        tool_ok, tool_fail = count("tools", "ok"), count("tools", "fail")
+        calls = sum(
+            r["diagnostics"]["tools"].get("calls", 0)
+            for r in rows_
+            if r["diagnostics"]["tools"].get("status") in ("ok", "fail")
+        )
+        ok_calls = sum(
+            r["diagnostics"]["tools"].get("ok_calls", 0)
+            for r in rows_
+            if r["diagnostics"]["tools"].get("status") in ("ok", "fail")
+        )
+        return dict(
+            route_decision_accuracy=dict(
+                applicable=route_ok + route_fail,
+                correct=route_ok,
+                rate=round(route_ok / (route_ok + route_fail), 4) if route_ok + route_fail else None,
+            ),
+            intent_accuracy=dict(
+                applicable=intent_ok + intent_fail,
+                correct=intent_ok,
+                rate=round(intent_ok / (intent_ok + intent_fail), 4) if intent_ok + intent_fail else None,
+                skipped=count("intent", "skipped"),
+            ),
+            tool_decision_accuracy=dict(
+                applicable=tool_ok + tool_fail,
+                correct=tool_ok,
+                rate=round(tool_ok / (tool_ok + tool_fail), 4) if tool_ok + tool_fail else None,
+                skipped=count("tools", "skipped"),
+            ),
+            tool_call_success_rate=dict(
+                calls=calls,
+                ok_calls=ok_calls,
+                rate=round(ok_calls / calls, 4) if calls else None,
+            ),
         )
 
     def aggregate(rows_):
@@ -121,7 +165,7 @@ def evaluate(bench_run):
             passed=passed,
             passRate=round(passed / total, 4) if total else None,
             errors=sum(bool(r["error"]) for r in rows_),
-            quality={},
+            module=module_stats(rows_),
             cost=dict(
                 model_calls=calls,
                 avg_model_calls_per_turn=round(calls / turns, 2) if turns else None,
@@ -135,21 +179,21 @@ def evaluate(bench_run):
             ),
         )
 
-    by_type = {}
+    by_type, by_scene = {}, {}
     for r in results:
         by_type.setdefault(r["datasetType"], []).append(r)
+        by_scene.setdefault(r["sceneCode"], []).append(r)
     summary = dict(
-        bench_run=bench_run,
+        run=str(run_dir),
+        label=label or f"eval-{run_dir.name}",
+        trace_status=trace_status,
         overall=aggregate(results),
         by_dataset={k: aggregate(v) for k, v in by_type.items()},
-        by_scene={},
-        module_metrics={"status": "pending", "note": "路由/意图/工具等模块级指标待接入 Trace（需要 MySQL）"},
+        by_scene={k: aggregate(v) for k, v in by_scene.items()},
+        failed=[r["id"] for r in results if r["status"] != "pass"],
     )
-    for r in results:
-        summary["by_scene"].setdefault(r["sceneCode"], []).append(r)
-    summary["by_scene"] = {k: aggregate(v) for k, v in summary["by_scene"].items()}
 
-    out = EVAL_ROOT / "runs" / f"eval-{bench_run}"
+    out = EVAL_ROOT / "runs" / summary["label"]
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results), "utf8"
@@ -163,14 +207,15 @@ def evaluate(bench_run):
 
 def render_markdown(s):
     o = s["overall"]
+    m = o["module"]
     lines = [
-        f"# 统一评测报告 · {s['bench_run']}",
+        f"# 统一评测报告 · {s['label']}",
         "",
-        f"来源运行：`.local/bench/runs/{s['bench_run']}/final.jsonl`；通过判定复用 `shopping.grade`（与旧 `report.py` 口径一致）。",
+        f"来源：`{s['run']}/final.jsonl`；Trace 状态：`{s['trace_status']}`；通过判定复用 `shopping.grade`。",
         "",
-        "## 质量",
+        "## 质量（主指标）",
         "",
-        "| 数据集 | 用例 | 通过 | 通过率（主指标） | 主指标 |",
+        "| 数据集 | 用例 | 通过 | 通过率 | 主指标 |",
         "|---|---:|---:|---:|---|",
     ]
     for name, agg in s["by_dataset"].items():
@@ -181,6 +226,17 @@ def render_markdown(s):
     for name, agg in s["by_scene"].items():
         lines.append(f"- {name}：{agg['passed']}/{agg['cases']}（{agg['passRate']:.1%}）")
     lines += [
+        "",
+        "## 模块级诊断指标",
+        "",
+        "| 指标 | 适用用例 | 正确 | 比率 | 跳过（路由不匹配） |",
+        "|---|---:|---:|---:|---:|",
+        f"| 路由决策准确率 | {m['route_decision_accuracy']['applicable']} | {m['route_decision_accuracy']['correct']} | {fmt(m['route_decision_accuracy']['rate'])} | 0 |",
+        f"| 意图识别准确率 | {m['intent_accuracy']['applicable']} | {m['intent_accuracy']['correct']} | {fmt(m['intent_accuracy']['rate'])} | {m['intent_accuracy']['skipped']} |",
+        f"| 工具决策准确率 | {m['tool_decision_accuracy']['applicable']} | {m['tool_decision_accuracy']['correct']} | {fmt(m['tool_decision_accuracy']['rate'])} | {m['tool_decision_accuracy']['skipped']} |",
+        f"| 工具调用成功率 | {m['tool_call_success_rate']['calls']} 次调用 | {m['tool_call_success_rate']['ok_calls']} | {fmt(m['tool_call_success_rate']['rate'])} | - |",
+        "",
+        "> 口径：路由不匹配时，意图/工具指标标 skipped，不计入分子分母，只在路由准确率里扣分；没填写的预期项不进入分母。",
         "",
         "## 成本",
         "",
@@ -201,24 +257,33 @@ def render_markdown(s):
         lines.append(f"| {label} | {v['n']} | {v['mean']} | {v['p95']} |")
     lines += [
         "",
-        "## 模块级指标",
+        "## 失败用例",
         "",
-        f"待接入：{s['module_metrics']['note']}",
+        "、".join(s["failed"]) if s["failed"] else "无",
         "",
         "## 局限",
         "",
-        "- 本次只覆盖 `parallel-tail-on` 运行中的 30 条（20 基础技能 + 10 多轮）；其余用例（应答/图片/无库存/意图/知识/故障注入）待 runner 接入。",
-        "- 成本中的 `recorded_cny` 只统计返回了费用字段的调用。",
+        "- 当前只覆盖 `basic_skill` / `multi_turn` 中购物任务与多轮加购的 30 条；其余数据集（意图/知识/检索/故障注入/无库存/应答）待 runner 接入。",
+        "- 工具调用成功率按期望工具的调用次数统计；路由错误时下游指标已跳过。",
+        "- 成本 `recorded_cny` 只统计返回了费用字段的调用。",
     ]
     return "\n".join(lines) + "\n"
 
 
+def fmt(v):
+    return "-" if v is None else f"{v:.1%}"
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bench-run", default="parallel-tail-on")
+    ap.add_argument("--bench-run", default=None)
+    ap.add_argument("--run-dir", default=None)
     args = ap.parse_args()
-    summary, out = evaluate(args.bench_run)
-    print(json.dumps(dict(overall=summary["overall"], out=str(out)), ensure_ascii=False, indent=2))
+    if args.run_dir:
+        summary, out = evaluate(args.run_dir)
+    else:
+        summary, out = evaluate(RUNS / (args.bench_run or "parallel-tail-on"))
+    print(json.dumps(dict(overall=summary["overall"], trace_status=summary["trace_status"], out=str(out)), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

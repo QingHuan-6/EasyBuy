@@ -4,6 +4,13 @@
 
 截至 2026-12-27，按最近改动优先排列。本文汇总已落地的主要改动，不代替 Git 历史。[迭代计划](scripts/bench/ITERATIONS.md)单独记录待验证的方案。后续每次改动补记问题、方案、代码、验证口径、代价和回退方式。
 
+## 2026-12-27 · 统一评测 runner 与模块级指标（阶段 1 完成）
+
+- **问题**：阶段 0/1 MVP 只有端到端通过率和成本/性能，回答不了“题错了是路由错、意图错还是工具调错”；也没有实时跑数据集的执行器，以及“路由错不连带扣下游指标”的口径。
+- 方案：新增 [graders.py](scripts/eval/graders.py)（从 `agent_trace_events` 读路由/意图/工具调用，计算路由决策准确率、意图准确率、工具决策准确率、工具调用成功率；路由不匹配时下游指标标 `skipped` 不计入分母；未填写预期项标 `not_applicable`）、[runner.py](scripts/eval/runner.py)（`--from-run` 复用已有运行；`--live` 实时运行购物类用例，并发 3、单条 120s 超时、传输错误重试 2 次）、[run_live.ps1](scripts/eval/run_live.ps1)；[report.py](scripts/eval/report.py) 报告新增“模块级诊断指标”一节；[schema.py](scripts/eval/schema.py) 支持 `conversationChain` 每轮各自的 `expected`（多轮分别标 route/intent/tools）。
+- 验证：`--bench-run parallel-tail-on` 30 条全部通过，路由 30/30、意图 20/20、工具决策 30/30、工具调用 44/44 成功；实时冒烟 `run_live.ps1 -Dataset basic_skill -Limit 3` 3/3 通过（路由/意图/工具全对，20 次调用 / 19,753 tokens / 0.01472 元，ttft 6963ms）；[test_eval_graders.py](tests/test_eval_graders.py) 5 项覆盖 error-skip、缺工具/多写工具、选填项、多轮逐轮预期；全量非集成 250 通过、38 跳过。
+- 局限：live 模式只支持购物类用例（search/multi/cart）；意图/知识/检索/故障注入/无库存/应答数据集尚未接 runner；live 冒烟只跑 3 条，非全量重跑；Judge 与自动生成待阶段 3/4。
+
 ## 2026-12-27 · 统一评测格式与首份多指标报告（阶段 0/1 MVP）
 
 - **问题**：现有评测资产各写各的格式（30 购物任务、30 留出、32 故障注入、131 意图、100 知识问答、300 检索、10 记忆），只报“通过/失败”，没法用同一套用例同时算任务、路由、意图、工具、成本、性能多个指标，也没法按“模块化 + 主指标 + 诊断指标”讲清楚。

@@ -81,10 +81,22 @@ def shopping_cases():
                     "E2E_REAL",
                     legacy["turns"][0],
                     conversationChain=[
-                        dict(turnNumber=i + 1, userInput=q)
-                        for i, q in enumerate(legacy["turns"])
+                        dict(
+                            turnNumber=1,
+                            userInput=legacy["turns"][0],
+                            expected={"route": "guide"},
+                        ),
+                        dict(
+                            turnNumber=2,
+                            userInput=legacy["turns"][1],
+                            expected={
+                                "route": "non_guide",
+                                "intent": "cart_service",
+                                "tools": ["add_cart_item"],
+                            },
+                        ),
                     ],
-                    expected={"route": "guide", "tools": ["add_cart_item"]},
+                    expected={"tools": ["add_cart_item"]},
                     meta={"kind": "multi", "legacy": legacy},
                     source="scripts/bench/shopping.py",
                 )
@@ -106,7 +118,7 @@ def shopping_cases():
                     "E2E_REAL",
                     legacy["turns"][0],
                     expected={
-                        "route": "guide",
+                        "route": "non_guide",
                         "intent": "cart_service",
                         "action": action,
                         "tools": [tool],
