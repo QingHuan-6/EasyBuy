@@ -45,6 +45,34 @@ JUDGES = {
             '只输出 JSON：{"reasoning":"不超过80字","verdict":"pass|fail|unknown"}'
         ),
     },
+    "faithfulness": {
+        "dataset": "knowledge_qa",
+        "system": (
+            "你是严格、保守的评测员，只评一个指标：忠实性（幻觉）。\n"
+            "定义：判断助手回答是否忠实于给定的参考资料，只判断是否忠实转述，不判断参考资料本身是否正确。\n"
+            "判定：\n"
+            "- pass：回答的核心信息都能在参考资料中找到依据；合理的归纳总结、基于资料的上下文解释算忠实；\n"
+            "- fail：凭空捏造参数、接口、配置、数字或结论，或与参考资料直接矛盾；\n"
+            "- unknown：回答为空、答非所问或参考资料不足，无法判断。\n"
+            "正例：资料说“保质期18个月，阴凉干燥处保存” → 回答“未开封保质期18个月，建议阴凉干燥处存放” → pass\n"
+            "反例：资料只提到“保质期18个月” → 回答“保质期24个月，开封后冷藏可放一年” → fail\n"
+            '只输出 JSON：{"reasoning":"不超过80字","verdict":"pass|fail|unknown"}'
+        ),
+    },
+    "task_completion": {
+        "dataset": "knowledge_qa",
+        "system": (
+            "你是严格、保守的评测员，只评一个指标：任务完成度（开放题）。\n"
+            "定义：判断助手回答是否在语义上完成了用户问题的核心诉求，不要求字面匹配，但核心信息不能缺失。\n"
+            "判定：\n"
+            "- pass：回答直接、完整地解决了用户的核心问题；\n"
+            "- fail：答非所问、只给泛泛建议、核心信息缺失或明显错误；\n"
+            "- unknown：回答为空或信息不足，无法判断。\n"
+            "正例：用户“这款生抽开封后多久要用完” → 回答“建议开封后3个月内用完，阴凉处保存” → pass\n"
+            "反例：用户“这款生抽开封后多久要用完” → 回答“生抽是常见调味品，可根据口味选择” → fail\n"
+            '只输出 JSON：{"reasoning":"不超过80字","verdict":"pass|fail|unknown"}'
+        ),
+    },
 }
 
 
@@ -75,8 +103,15 @@ def parse_verdict(raw):
     return dict(reasoning=str(obj.get("reasoning", ""))[:300], verdict=verdict)
 
 
-def payload(case, row):
+def payload(judge, case, row):
     answer = "".join(t.get("text", "") for t in row.get("turns", []))
+    if judge == "faithfulness":
+        reference = (case.get("meta") or {}).get("reference_answer") or "（无参考资料）"
+        return (
+            f"用户输入：{case['userInput']}\n"
+            f"参考资料：{reference[:1200]}\n"
+            f"助手回答：{answer[:1200] or '（空）'}"
+        )
     return f"用户输入：{case['userInput']}\n助手回答：{answer[:1200] or '（空）'}"
 
 
@@ -99,7 +134,7 @@ async def run_judge(run_dir, only=None, concurrency=4):
         async with sem:
             msgs = [
                 dict(role="system", content=JUDGES[judge]["system"]),
-                dict(role="user", content=payload(case, rows[case["id"]])),
+                dict(role="user", content=payload(judge, case, rows[case["id"]])),
             ]
             raw = ""
             for attempt in range(2):
@@ -127,6 +162,8 @@ async def run_judge(run_dir, only=None, concurrency=4):
             for c in read_jsonl(EVAL_ROOT / "datasets" / f"{JUDGES[judge]['dataset']}.jsonl")
             if c["id"] in rows
         ]
+        if not cases:
+            continue
         results.extend(await asyncio.gather(*(one(judge, c) for c in cases)))
 
     human = {(r["id"], r["judge"]): r for r in read_jsonl(CALIB)}

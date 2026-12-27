@@ -1,0 +1,53 @@
+{
+  "faithfulness": {
+    "cases": 30,
+    "pass_": 5,
+    "fail": 24,
+    "unknown": 1,
+    "human_calibration": {
+      "n": 10,
+      "judged": 9,
+      "agree": 8,
+      "agreement": 0.8889,
+      "disagreements": [
+        {
+          "id": "fq031",
+          "judge": "fail",
+          "human": "pass",
+          "reasoning": "助手回答中关于“不建议长时间浸泡”及“非全密封潜水级防水”的解释在参考资料中未提及，属于凭空添加的结论。",
+          "note": "核心信息忠实，补充的防水提醒属合理说明"
+        }
+      ]
+    },
+    "rule_agreement": {
+      "n": 0,
+      "agree": 0,
+      "rate": null,
+      "disagreements": []
+    }
+  },
+  "task_completion": {
+    "cases": 30,
+    "pass_": 24,
+    "fail": 6,
+    "unknown": 0,
+    "human_calibration": {
+      "n": 10,
+      "judged": 10,
+      "agree": 10,
+      "agreement": 1.0,
+      "disagreements": []
+    },
+    "rule_agreement": {
+      "n": 0,
+      "agree": 0,
+      "rate": null,
+      "disagreements": []
+    }
+  },
+  "usage": {
+    "calls": 60,
+    "total_tokens": 39875,
+    "recorded_cny": 0.03614
+  }
+}

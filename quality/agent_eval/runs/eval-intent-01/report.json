@@ -1,0 +1,101 @@
+{
+  "label": "eval-intent-01",
+  "cases": 131,
+  "errors": 0,
+  "intent_accuracy": 0.9389,
+  "route_accuracy": 1.0,
+  "macro_precision": 0.9487,
+  "macro_recall": 0.9418,
+  "fallback_trigger": {
+    "n": 10,
+    "correct": 10,
+    "rate": 1.0
+  },
+  "per_intent": {
+    "account_service": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "after_sales_service": {
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "cart_service": {
+      "support": 10,
+      "precision": 0.9091,
+      "recall": 1.0
+    },
+    "category_shop_brand": {
+      "support": 10,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "category_shop_complex": {
+      "support": 10,
+      "precision": 0.8333,
+      "recall": 1.0
+    },
+    "category_shop_no_brand": {
+      "support": 11,
+      "precision": 0.9,
+      "recall": 0.8182
+    },
+    "chitchat": {
+      "support": 5,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "compare_decide": {
+      "support": 11,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "coupon_service": {
+      "support": 6,
+      "precision": 1.0,
+      "recall": 0.6667
+    },
+    "navigation_service": {
+      "support": 4,
+      "precision": 0.6667,
+      "recall": 1.0
+    },
+    "open_explore": {
+      "support": 8,
+      "precision": 1.0,
+      "recall": 0.625
+    },
+    "order_service": {
+      "support": 10,
+      "precision": 1.0,
+      "recall": 0.9
+    },
+    "outfit_styling": {
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "product_deep": {
+      "support": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "review_service": {
+      "support": 4,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "scene_solution": {
+      "support": 9,
+      "precision": 0.8182,
+      "recall": 1.0
+    },
+    "unsupported": {
+      "support": 5,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  }
+}

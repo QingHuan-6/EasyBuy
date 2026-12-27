@@ -1,0 +1,8 @@
+{
+  "run": "D:\\AAMyprogram\\xzxg-shop\\quality\\agent_eval\\runs\\live-knowledge-01",
+  "label": "live-knowledge-01",
+  "trace_status": "judge",
+  "overall": {
+    "cases": 30
+  }
+}

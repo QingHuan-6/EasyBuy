@@ -1,0 +1,21 @@
+{
+  "label": "eval-intent-debug",
+  "cases": 1,
+  "errors": 1,
+  "intent_accuracy": null,
+  "route_accuracy": null,
+  "macro_precision": null,
+  "macro_recall": 0.0,
+  "fallback_trigger": {
+    "n": 1,
+    "correct": 0,
+    "rate": 0.0
+  },
+  "per_intent": {
+    "chitchat": {
+      "support": 1,
+      "precision": null,
+      "recall": 0.0
+    }
+  }
+}

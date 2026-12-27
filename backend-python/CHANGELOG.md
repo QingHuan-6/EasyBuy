@@ -4,6 +4,14 @@
 
 截至 2026-12-27，按最近改动优先排列。本文汇总已落地的主要改动，不代替 Git 历史。[迭代计划](scripts/bench/ITERATIONS.md)单独记录待验证的方案。后续每次改动补记问题、方案、代码、验证口径、代价和回退方式。
 
+## 2026-12-27 · 统一评测指标补齐：忠实性/完成度评委与意图模块
+
+- **问题**：此前只有模糊澄清、多意图两个评委指标和购物类模块指标；阿里评测体系里的忠实性/幻觉、开放题完成度、意图精确率/召回率、降级触发准确率等仍空缺。
+- 方案：[judge.py](scripts/eval/judge.py) 新增 `faithfulness`、`task_completion` 两个单一职责评委（参考资料对比 + 语义完成度）；[runner.py](scripts/eval/runner.py) 支持 `knowledge_qa`（切到 100 件演示库 `xzxg_python_test` + 19532 向量服务，规则报告跳过交给 Judge）；新增 [intent_eval.py](scripts/eval/intent_eval.py) + [run_intent.ps1](scripts/eval/run_intent.ps1)（131 条意图：准确率、宏平均精确率/召回率、降级触发准确率）；人工校准集扩到 44 条；新增 [METRIC_COVERAGE.md](scripts/eval/METRIC_COVERAGE.md) 对照阿里全部指标逐项标注覆盖状态与证据。
+- 结果：意图 `eval-intent-01` 131 条 **准确率 93.89%、路由 100%、宏平均 P 94.87% / R 94.18%、降级触发 10/10**（低召回：coupon_service 0.667、open_explore 0.625）；知识问答 `live-knowledge-02` 抽样 30 条：`task_completion` pass 24 / fail 6（人工校准 10/10），`faithfulness` pass 5 / fail 24 / unknown 1（人工 8/9 = 88.9%，评委偏严）；评委成本 60 次调用 / 39,875 tokens / 0.03614 元。
+- 发现：模型知识问答常加入参考未给出的具体成分/价格/用户反馈（判幻觉），或参考里有答案却回“暂无资料”（fq004/016/049/079）；知识问答必须在 100 件演示库跑，5000 件库无知识片段（`live-knowledge-01` 作废）。
+- 验证：全量非集成 257 通过、38 跳过；`METRIC_COVERAGE.md` 中 ✅ 已覆盖 20 项、🟡 部分 9 项、⏸ 搁置 2 项（MCP 相关）、❌ 离线不做 2 项（用户满意度、路径人工评分）。
+
 ## 2026-12-27 · 统一评测阶段 3：LLM 评委与人工校准
 
 - **问题**：多意图（关键词覆盖）与模糊意图（疑问词+无写操作）的规则代理较粗，会把“没追问却直接推热门商品”误判为通过；需要按阿里 Judge 四原则（单一职责、先推理后判断、正反例、结构化 JSON）加 LLM 评委，并与人工判断校准。

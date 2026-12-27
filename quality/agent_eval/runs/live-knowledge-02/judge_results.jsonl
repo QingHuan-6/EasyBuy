@@ -1,0 +1,60 @@
+{"id": "fq001", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料未提及1.9L规格、分装建议、500ml规格、非转基因工艺及氨基酸态氮含量等具体参数，助手回答中这些核心信息属于凭空捏造。", "rule_status": null}
+{"id": "fq004", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料明确描述了宇宙橙后盖采用哑光玻璃、蚀刻工艺等细节，但助手回答声称“暂无官方详细的技术说明资料”，与参考资料直接矛盾。", "rule_status": null}
+{"id": "fq007", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中提到的“高浓度”、“五胜肽”、“6个月用完”以及避免叠加酸类/A醇等建议，在参考资料中均未提及，属于凭空捏造或引入外部知识，不符合严格忠实性要求。", "rule_status": null}
+{"id": "fq010", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手回答中关于1-6号具体风味描述（如柑橘花香、可可焦香等）在参考资料中完全未提及，属于凭空捏造细节；且资料明确说明大盒小盒均为各占对应数量，助手却称“未明确标注”，与资料矛盾。", "rule_status": null}
+{"id": "fq013", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手声称缺乏50ml和75ml的确切价格数据，但参考资料明确给出了这两者的单价（21.6元/ml和19.7元/ml）及性价比结论。助手未能利用资料中的关键信息，反而以“无数据”为由拒绝给出确切建议，属于对参考资料的遗漏和错误陈述。", "rule_status": null}
+{"id": "fq016", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料明确说明反光条采用高温热压工艺，正常机洗50次以上不脱落。助手回答称资料中“没有明确标注具体洗涤次数限制”，与资料直接矛盾，属于严重幻觉。", "rule_status": null}
+{"id": "fq019", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料未提及“丝绒哑光”、“透明质酸与植物精华”、“6小时持妆”及“用户反馈色差/保湿不足”，这些均为凭空捏造或外部信息，属于幻觉。", "rule_status": null}
+{"id": "fq022", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中关于保质期、储存条件及六桶与十二桶产品一致性的描述均忠实于参考资料。但回答末尾提到的“袋装五连包”及其规格（114g/袋）在参考资料中完全未提及，属于凭空捏造的信息。", "rule_status": null}
+{"id": "fq025", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手回答中关于屏幕分辨率、重量增加具体数值（0.4-0.5kg）以及13英寸像素密度更高的描述，在参考资料中均未提及。参考资料仅提到续航多2小时、散热低2-3度及扬声器数量差异。这些属于凭空捏造或引入外部知识，不符合严格忠实于给定资料的要求。", "rule_status": null}
+{"id": "fq028", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中提到的“第七代与升级版”在参考资料中未出现，属于凭空捏造的信息；此外资料未提及“质地轻盈易吸收”，虽属合理推断但结合前述幻觉点，整体判定为不忠实。", "rule_status": null}
+{"id": "fq031", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手回答中关于“不建议长时间浸泡”及“非全密封潜水级防水”的解释在参考资料中未提及，属于凭空添加的结论。", "rule_status": null}
+{"id": "fq034", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中关于“没有添加香精、色素或明胶”、“核心配料只有优质生牛乳和乳酸菌+白砂糖”以及“常温酸奶”的描述在参考资料中均未提及，属于凭空捏造参数。", "rule_status": null}
+{"id": "fq037", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手回答中关于“温馨提示”的部分（多次穿着后腰头松垮、建议选小一码）在参考资料中完全未提及，属于凭空捏造的信息。", "rule_status": null}
+{"id": "fq040", "judge": "faithfulness", "verdict": "pass", "reasoning": "助手回答准确提取了参考资料中关于114g袋装康师傅红烧牛肉面的配置信息，包括面饼重量、三个料包（酱包、菜粉混合包、香油包）及其具体成分描述，均与资料一致。虽补充了通用建议，但未捏造核心参数或矛盾信息。", "rule_status": null}
+{"id": "fq043", "judge": "faithfulness", "verdict": "pass", "reasoning": "回答中30码和32码对应的腰围、身高体重建议及剪裁描述均与参考资料完全一致，无捏造或矛盾信息。", "rule_status": null}
+{"id": "fq046", "judge": "faithfulness", "verdict": "pass", "reasoning": "回答准确提取了资料中牛磺酸125mg、咖啡因50mg及成分信息。关于国外版差异，忠实转述了口感和咖啡因控制趋势，并合理提示具体数值需进一步查询，未捏造数据。", "rule_status": null}
+{"id": "fq049", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料明确指出该型号采用板载+插槽设计，支持自行加装内存至40GB。助手回答却称资料未明确、通常不支持升级并建议买大内存版，与参考资料直接矛盾，属于严重幻觉。", "rule_status": null}
+{"id": "fq052", "judge": "faithfulness", "verdict": "pass", "reasoning": "资料明确说明除内存和存储外其他配置完全一致，助手准确转述了处理器、屏幕等参数相同，并基于资料对12GB/16GB版本的后台保活能力进行了合理归纳，无捏造信息。", "rule_status": null}
+{"id": "fq055", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料仅提及可搭配特护霜或乳液，未包含助手回答中关于核心成分、规格选择、具体使用时长及开封后保质期等大量详细信息，属于凭空捏造。", "rule_status": null}
+{"id": "fq058", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料未提及“过度磨皮”、“假白”等负面反馈，也未提供3299元的价格信息。助手回答中关于潜在风险和价格的内容属于凭空捏造，与资料不符。", "rule_status": null}
+{"id": "fq061", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中提到的“用户反馈/探店博主”、“旗舰级影像模组”、“2K屏色彩准确”、“视频录制优势”以及关于极限画质对比的推测，在参考资料中均无依据，属于凭空捏造或引入外部知识。", "rule_status": null}
+{"id": "fq064", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中关于“赤藓糖醇”、“0糖0脂0卡”、“即饮苏打型饮品”等具体参数和成分在参考资料中未提及，属于凭空捏造信息。", "rule_status": null}
+{"id": "fq067", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料仅提及乳化快、冲洗后清爽无残留。助手回答中关于“纳米级分子”、“60天用完”、“178元价格”及“用户反馈有膜感”等内容在资料中均无依据，属于凭空捏造或与资料矛盾（资料说无残留，回答说有膜感）。", "rule_status": null}
+{"id": "fq070", "judge": "faithfulness", "verdict": "pass", "reasoning": "回答准确引用了资料中的SPF50+ PA++++、98%UVB防护、防水防汗一般及2-3小时补涂建议。核心结论“倍数够但需勤补”忠实于资料逻辑，无捏造信息。", "rule_status": null}
+{"id": "fq073", "judge": "faithfulness", "verdict": "fail", "reasoning": "参考资料未提及具体产品型号为Align 25寸，也未包含用户反馈的具体细节（如身高162cm、下犬式等），助手回答中凭空捏造了这些参数和案例。", "rule_status": null}
+{"id": "fq076", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中关于“普通老抽”的多个具体特征（如深褐色、容错率低、建议炒糖色、盐分高不宜凉拌）在参考资料中未提及，属于凭空捏造或引入外部知识，不符合严格忠实性要求。", "rule_status": null}
+{"id": "fq079", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手回答完全未提及参考资料中关于清洁涂层的关键信息（禁用酒精、推荐清水/中性洗碗液），而是凭空捏造了商品库存查询和配置确认等无关内容，严重偏离资料且存在幻觉。", "rule_status": null}
+{"id": "fq082", "judge": "faithfulness", "verdict": "fail", "reasoning": "助手回答中提到的“用户反馈飞马41在300公里后可能出现后跟中底明显变硬”以及“保守估计500-600公里”等具体数值和结论，在参考资料中无依据。资料仅指出正常寿命600-800公里，大体重约500公里，未提及300公里衰减或具体的用户反馈细节，属于凭空捏造信息。", "rule_status": null}
+{"id": "fq085", "judge": "faithfulness", "verdict": "fail", "reasoning": "回答中关于“低温萃取工艺”、“0糖0脂0卡”、“广西横县双瓣茉莉花”、“配料表细节”及“库存/购买建议”等内容在参考资料中均未提及，属于凭空捏造。", "rule_status": null}
+{"id": "fq088", "judge": "faithfulness", "verdict": "unknown", "reasoning": "助手回答为系统错误提示，未基于参考资料提供实质信息，属于答非所问。", "rule_status": null}
+{"id": "fq001", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接给出了开封后常温3个月、冷藏6个月的建议，并针对用户“不常开火”和“1.9L大瓶”的痛点提供了分装和小规格购买等实用建议，核心信息完整且准确。", "rule_status": null}
+{"id": "fq004", "judge": "task_completion", "verdict": "fail", "reasoning": "用户询问后盖质感工艺，助手明确表示无相关资料，仅给出价格和配置信息，未回答核心问题，属于核心信息缺失。", "rule_status": null}
+{"id": "fq007", "judge": "task_completion", "verdict": "pass", "reasoning": "回答准确识别了用户意图，指出敏感肌需谨慎使用并解释了原因（烟酰胺不耐受），提供了具体的测试和建立耐受建议，核心信息完整且实用。", "rule_status": null}
+{"id": "fq010", "judge": "task_completion", "verdict": "pass", "reasoning": "回答准确解释了1-6号口味按烘焙度深浅的分布逻辑，并说明了大盒小盒通常包含所有口味的均匀配比（如各3颗或各6颗），核心信息完整且符合事实。", "rule_status": null}
+{"id": "fq013", "judge": "task_completion", "verdict": "fail", "reasoning": "用户询问买哪瓶更省钱，助手因缺乏50ml和75ml的具体价格数据，无法给出确切结论，仅提供了通用建议和计算方法，核心信息缺失。", "rule_status": null}
+{"id": "fq016", "judge": "task_completion", "verdict": "pass", "reasoning": "用户询问反光条是否耐洗，助手明确回答资料中无具体数据，但提供了基于常识的保养建议以延长寿命，并指引查询官方说明。虽未给出确切“耐/不耐”结论，但诚实告知信息缺失并提供替代方案，核心诉求已尽力回应。", "rule_status": null}
+{"id": "fq019", "judge": "task_completion", "verdict": "pass", "reasoning": "回答准确解释了仿生膜模拟脂质结构、形成透气保护膜的核心作用，并详细列举了锁水保湿、提升质感、辅助持妆等功能，完整解决了用户疑问。", "rule_status": null}
+{"id": "fq022", "judge": "task_completion", "verdict": "pass", "reasoning": "回答明确指出了六桶和十二桶面完全一样，并给出了6个月的保质期及储存建议，完整覆盖了用户关于产品一致性和保存时长的核心诉求。", "rule_status": null}
+{"id": "fq025", "judge": "task_completion", "verdict": "pass", "reasoning": "助手准确指出了13寸与15寸MacBook Air在重量、扬声器、电池及屏幕体验上的核心差异，直接回答了用户关于“除了大小还有啥差别”的问题，信息完整且符合事实。", "rule_status": null}
+{"id": "fq028", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接确认了AHC眼霜可涂抹于脸部其他部位，并列举了具体适用区域（法令纹、抬头纹等）及原因，完整解决了用户核心诉求。", "rule_status": null}
+{"id": "fq031", "judge": "task_completion", "verdict": "pass", "reasoning": "回答提供了查看鞋舌标签、织标、缝线工艺及泼水测试等具体方法，直接且完整地解决了用户确认是否为GTX防水版的核心诉求。", "rule_status": null}
+{"id": "fq034", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接确认了原味纯甄适合做水果捞打底，并详细解释了质地、风味和配料优势，还提供了冷藏小贴士，完整解决了用户核心诉求。", "rule_status": null}
+{"id": "fq037", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接确认了可按平时尺码购买，并提供了具体腰围参考及注意事项，完整解决了用户关于尺码选择的疑问。", "rule_status": null}
+{"id": "fq040", "judge": "task_completion", "verdict": "pass", "reasoning": "回答明确指出了料包数量（3个）及具体种类（酱包、菜粉混合包、香油包），并补充了面饼信息，核心诉求已完整解决。", "rule_status": null}
+{"id": "fq043", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接给出了30码和32码对应的具体腰围厘米数，核心信息完整且准确，完全满足用户诉求。", "rule_status": null}
+{"id": "fq046", "judge": "task_completion", "verdict": "fail", "reasoning": "回答提供了国产版具体数值，但未给出国外版具体数值，仅泛泛描述差异，核心信息缺失。", "rule_status": null}
+{"id": "fq049", "judge": "task_completion", "verdict": "pass", "reasoning": "助手指出该系列通常为板载内存不支持升级，并建议直接购买大内存版本或咨询官方，核心诉求已解决。", "rule_status": null}
+{"id": "fq052", "judge": "task_completion", "verdict": "pass", "reasoning": "用户询问除容量外的差异，助手明确回答核心配置完全一致，仅内存存储不同，直接解决了用户疑问。", "rule_status": null}
+{"id": "fq055", "judge": "task_completion", "verdict": "fail", "reasoning": "用户询问敷完面膜后能否涂面霜，助手回答仅介绍产品成分、规格及基础使用方法（如清洗或按摩吸收），未直接回答后续护肤步骤中是否应使用面霜这一核心问题。", "rule_status": null}
+{"id": "fq058", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接针对夜市拍照是否脸糊的问题，分析了柔光环和算法优势，并指出磨皮风险，核心信息完整且准确。", "rule_status": null}
+{"id": "fq061", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接回应了用户关于vivo X300 Ultra长焦能否替代卡片机的核心诉求，分析了其潜望长焦优势及适用场景，并给出了明确的购买建议，信息完整且切题。", "rule_status": null}
+{"id": "fq064", "judge": "task_completion", "verdict": "pass", "reasoning": "回答详细分析了气泡水的‘气足’程度（细密柔和）以及与苏打水的异同（结构相似但风味不同），核心信息完整，直接解决了用户疑问。", "rule_status": null}
+{"id": "fq067", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接针对用户关于芳珂卸妆油是否好冲净及糊脸感的疑问，结合官方设计与真实反馈指出可能存在膜感，并提供了改善建议（充分乳化、二次清洁），核心信息完整且准确。", "rule_status": null}
+{"id": "fq070", "judge": "task_completion", "verdict": "pass", "reasoning": "回答准确指出该防晒产品SPF50+ PA++++倍数足够，但强调其防水防汗性能弱，需高频补涂，直接且完整地解决了用户关于户外全天使用是否足够的核心疑问。", "rule_status": null}
+{"id": "fq073", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接针对用户关于Lululemon Align 25寸是否显浅色内裤印子的核心问题，给出了明确结论（不显印子、不透色），并解释了面料原因及注意事项，信息完整且准确。", "rule_status": null}
+{"id": "fq076", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接对比了两者在烧菜颜色上的核心差异（红亮vs黑沉），并解释了原因及适用场景，完整解决了用户关于颜色差别的疑问。", "rule_status": null}
+{"id": "fq079", "judge": "task_completion", "verdict": "fail", "reasoning": "用户询问清洁外壳是否伤涂层，助手却回答关于MacBook Pro型号配置和库存的无关信息，完全未回应核心诉求。", "rule_status": null}
+{"id": "fq082", "judge": "task_completion", "verdict": "pass", "reasoning": "回答准确提供了飞马41的建议更换里程（500-800公里），并基于用户每周30公里的跑量进行了具体的时间换算，同时补充了判断换鞋的实际信号，完整解决了用户核心诉求。", "rule_status": null}
+{"id": "fq085", "judge": "task_completion", "verdict": "pass", "reasoning": "回答直接确认了东方树叶茉莉花茶适合做柠檬茶底，并详细解释了原因（口感、无糖、风味互补）及提供了调饮建议，完整解决了用户核心诉求。", "rule_status": null}
+{"id": "fq088", "judge": "task_completion", "verdict": "fail", "reasoning": "用户询问售后处理流程，助手回答为系统权限错误提示，未提供任何有效信息，属于答非所问且核心信息缺失。", "rule_status": null}

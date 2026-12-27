@@ -41,6 +41,12 @@ def live_cases(dataset, limit):
         # 在 5000 件评测库上首轮检索不到商品，暂不随 phase2 实时运行；其验证见 memory/V2、PERSISTENCE 报告。
     elif dataset in PHASE2:
         rows = load(dataset)
+    elif dataset == "knowledge_qa":
+        all_rows = load("knowledge_qa")
+        if limit:
+            step = max(1, len(all_rows) // limit)
+            return all_rows[::step][:limit]
+        return all_rows
     elif dataset == "multi_turn":
         rows = [
             c
@@ -155,13 +161,18 @@ async def run_chat_case(case):
 
 
 async def run_live(dataset, limit, label, concurrency=3):
-    os.environ.setdefault("SHOP_DB", "xzxg_bench_v1")
     import httpx
 
-    from scripts.bench.baseline import setup
     from scripts.bench.run import Meter, run
 
-    setup()
+    if dataset == "knowledge_qa":
+        # FAQ100 按 100 件演示库构建（992 条知识片段），使用 xzxg_python_test + 19532 向量服务
+        os.environ["SHOP_DB"] = "xzxg_python_test"
+    else:
+        os.environ.setdefault("SHOP_DB", "xzxg_bench_v1")
+        from scripts.bench.baseline import setup
+
+        setup()
     if not Meter().enabled:
         raise RuntimeError("缺少模型配置：需要 SHOP_LLM_PROVIDER=dmxapi 与 DMXAPI_API_KEY")
     Meter.calls = -1000  # 放宽旧评测的单进程调用上限，跨数据集运行
@@ -193,6 +204,16 @@ async def run_live(dataset, limit, label, concurrency=3):
     (out_dir / "final.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf8"
     )
+    if dataset == "knowledge_qa":
+        # 知识问答的完成度/忠实性由 Judge 评，规则主指标不适用，跳过规则报告
+        summary = dict(
+            run=str(out_dir), label=label, trace_status="judge",
+            overall=dict(cases=len(rows)),
+        )
+        (out_dir / "summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), "utf8"
+        )
+        return summary, out_dir
     summary, out = report.evaluate(out_dir, label=label)
     summary["elapsed_s"] = round(time.monotonic() - started, 1)
     (out / "report.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), "utf8")
