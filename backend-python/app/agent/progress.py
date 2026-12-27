@@ -67,6 +67,7 @@ class ExecutionProgress:
                 "请先确认商品": "需要先确认商品",
                 "本轮仅允许查询": "当前仅允许查询",
                 "请说明要操作哪件商品（可提供商品名称或序号）。": "目标不明确，需先确认商品",
+                "请问您具体想怎么操作？可以说明商品名称或要做的事（如改数量、删除、取消勾选、结算）。": "动作不明确，需先确认需求",
             }.get(str(reason), "未完成，请核对结果")
             await self._publish(
                 f"{label} · {detail}", "running" if self.pending else "failed"

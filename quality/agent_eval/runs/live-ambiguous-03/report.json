@@ -1,0 +1,329 @@
+{
+  "run": "D:\\AAMyprogram\\xzxg-shop\\quality\\agent_eval\\runs\\live-ambiguous-03",
+  "label": "live-ambiguous-03",
+  "trace_status": "ok",
+  "overall": {
+    "cases": 20,
+    "passed": 20,
+    "passRate": 1.0,
+    "errors": 0,
+    "module": {
+      "route_decision_accuracy": {
+        "applicable": 0,
+        "correct": 0,
+        "rate": null
+      },
+      "intent_accuracy": {
+        "applicable": 0,
+        "correct": 0,
+        "rate": null,
+        "skipped": 0
+      },
+      "tool_decision_accuracy": {
+        "applicable": 0,
+        "correct": 0,
+        "rate": null,
+        "skipped": 0
+      },
+      "tool_call_success_rate": {
+        "calls": 0,
+        "ok_calls": 0,
+        "rate": null
+      }
+    },
+    "cost": {
+      "model_calls": 141,
+      "avg_model_calls_per_turn": 7.05,
+      "total_tokens": 93207,
+      "recorded_cny": 0.06757
+    },
+    "performance": {
+      "ttft_ms": {
+        "n": 20,
+        "mean": 6644,
+        "p95": 10781
+      },
+      "message_end_ms": {
+        "n": 20,
+        "mean": 9810,
+        "p95": 16438
+      },
+      "after_content_ms": {
+        "n": 20,
+        "mean": 1745,
+        "p95": 2188
+      }
+    }
+  },
+  "by_dataset": {
+    "ambiguous_intent": {
+      "cases": 20,
+      "passed": 20,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 141,
+        "avg_model_calls_per_turn": 7.05,
+        "total_tokens": 93207,
+        "recorded_cny": 0.06757
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 20,
+          "mean": 6644,
+          "p95": 10781
+        },
+        "message_end_ms": {
+          "n": 20,
+          "mean": 9810,
+          "p95": 16438
+        },
+        "after_content_ms": {
+          "n": 20,
+          "mean": 1745,
+          "p95": 2188
+        }
+      }
+    }
+  },
+  "by_scene": {
+    "缺商品指代": {
+      "cases": 1,
+      "passed": 1,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 7,
+        "avg_model_calls_per_turn": 7.0,
+        "total_tokens": 3542,
+        "recorded_cny": 0.00311
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 1,
+          "mean": 6140,
+          "p95": 6140
+        },
+        "message_end_ms": {
+          "n": 1,
+          "mean": 8875,
+          "p95": 8875
+        },
+        "after_content_ms": {
+          "n": 1,
+          "mean": 1719,
+          "p95": 1719
+        }
+      }
+    },
+    "缺品类": {
+      "cases": 6,
+      "passed": 6,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 44,
+        "avg_model_calls_per_turn": 7.33,
+        "total_tokens": 27796,
+        "recorded_cny": 0.021
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 6,
+          "mean": 7024,
+          "p95": 10781
+        },
+        "message_end_ms": {
+          "n": 6,
+          "mean": 11446,
+          "p95": 16438
+        },
+        "after_content_ms": {
+          "n": 6,
+          "mean": 1917,
+          "p95": 2188
+        }
+      }
+    },
+    "缺上下文": {
+      "cases": 7,
+      "passed": 7,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 52,
+        "avg_model_calls_per_turn": 7.43,
+        "total_tokens": 39128,
+        "recorded_cny": 0.02693
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 7,
+          "mean": 7520,
+          "p95": 13250
+        },
+        "message_end_ms": {
+          "n": 7,
+          "mean": 11161,
+          "p95": 19344
+        },
+        "after_content_ms": {
+          "n": 7,
+          "mean": 1872,
+          "p95": 2281
+        }
+      }
+    },
+    "缺对象": {
+      "cases": 6,
+      "passed": 6,
+      "passRate": 1.0,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 38,
+        "avg_model_calls_per_turn": 6.33,
+        "total_tokens": 22741,
+        "recorded_cny": 0.01653
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 6,
+          "mean": 5326,
+          "p95": 7672
+        },
+        "message_end_ms": {
+          "n": 6,
+          "mean": 6753,
+          "p95": 9141
+        },
+        "after_content_ms": {
+          "n": 6,
+          "mean": 1427,
+          "p95": 1704
+        }
+      }
+    }
+  },
+  "failed": [],
+  "elapsed_s": 54.1
+}

@@ -127,3 +127,16 @@ def test_deselect_after_want_negation():
 )
 def test_delete_authority(q):
     assert authorized("delete_cart_item", q)
+
+
+def test_vague_action_asks_clarification():
+    # 含糊动词且没有明确写关键词：不猜动作，转为澄清提问
+    with pytest.raises(ValueError, match="请问您具体想怎么操作"):
+        ToolPolicy("把车里的东西都处理一下").check("checkout", {}, [])
+    # 明确只读/否定仍按授权拒绝，不追问
+    with pytest.raises(ValueError, match="缺少当前操作授权"):
+        ToolPolicy("只看一下购物车，不要删除。").check(
+            "delete_cart_item", {"cart_item_id": "a"}, []
+        )
+    # 正常明确请求不受影响
+    ToolPolicy("帮我结算购物车。").check("checkout", {}, [])

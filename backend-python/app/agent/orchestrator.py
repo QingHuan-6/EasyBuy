@@ -581,9 +581,13 @@ class ShopAgent:
             elif pending:
                 report += "其余商品未删除：" + "、".join(pending) + "。"
             elif self.failures:
-                report += (
-                    "其余操作未执行。" if report else "未执行操作。"
-                ) + self.failures[-1]
+                last = self.failures[-1]
+                if not report and last.startswith("请问"):
+                    report = last
+                else:
+                    report += (
+                        "其余操作未执行。" if report else "未执行操作。"
+                    ) + last
             elif not report:
                 report = "未执行变更，请确认操作对象和具体要求。"
             await self.trace(

@@ -20,6 +20,15 @@ writes = {
 
 _DESELECT = re.compile(r"取消(?:勾选|选中)|去掉勾选|(?:勾选|选中)去掉")
 _DENY = r"不要|别|不想|不用|不必|先不|不能|不许|能否|怎么|如何|能不能"
+# 含糊动作词：没有明确写操作关键词时，不猜具体动作，先请用户说明。
+_VAGUE = re.compile(r"处理|弄一下|弄一弄|弄下|搞一下|搞下|操作|安排|整一下|整整")
+CLARIFY_VAGUE = (
+    "请问您具体想怎么操作？可以说明商品名称或要做的事（如改数量、删除、取消勾选、结算）。"
+)
+
+
+def _vague_request(q):
+    return bool(_VAGUE.search(q))
 
 
 def _update_scope(q):
@@ -83,6 +92,8 @@ class ToolPolicy:
                 raise ValueError("本轮仅允许查询")
             key = (name, js(args))
             if not authorized(name, self.query):
+                if _vague_request(self.query):
+                    raise ValueError(CLARIFY_VAGUE)
                 raise ValueError("缺少当前操作授权")
             if key in self.done:
                 raise ValueError("操作重复")
