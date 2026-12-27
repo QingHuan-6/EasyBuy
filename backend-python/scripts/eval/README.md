@@ -12,6 +12,8 @@
 | `graders.py` | 规则评分器：主指标通过判定（购物类复用 `shopping.grade`；异常/多意图/模糊/长对话用规则）+ 模块级诊断（路由/意图/工具）+ error-skip |
 | `runner.py` | 执行器：`--from-run` 复用已有运行；`--live` 实时运行（购物类走旧 run，通用对话走 `run_chat_case`；并发、120s 超时、传输错误重试 2 次） |
 | `run_live.ps1` | 实时评测启动器（设置 DMXAPI/路由/协议环境变量） |
+| `judge.py` | LLM-as-Judge：单一职责、先推理后判断、正反例、结构化 JSON；含人工校准对比 |
+| `run_judge.ps1` | 评委运行器（设置 DMXAPI 环境变量） |
 | `report.py` | 生成质量/成本/性能三栏报告（含模块级诊断指标）到 `quality/agent_eval/runs/` |
 
 ## 核心约定
@@ -55,6 +57,7 @@
   - 多意图失败集中在跨服务组合（购物车+订单、导购+优惠券），单意图路由下无法同时调用两域工具。
 - `live-ambiguous-02` 20 条（实时，目标澄清护栏后）：模糊意图澄清率 19/20。
 - `live-ambiguous-03` 20 条（实时，再加含糊动词澄清后）：模糊意图澄清率 **20/20**（amb-13 被模型猜成结算，现改为反问“请问您具体想怎么操作？…”）。
+- Judge（阶段 3，`live-phase2-01` 回答）：`clarification_quality` 人工一致 12/12、与规则 17/20；`multi_intent_coverage` 人工一致 10/11、与规则 19/19；40 次调用 / 17,451 tokens / 0.01615 元。详见 [JUDGE.md](JUDGE.md)。
 
 ## 待做
 

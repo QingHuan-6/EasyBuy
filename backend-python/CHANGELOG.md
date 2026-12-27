@@ -4,6 +4,14 @@
 
 截至 2026-12-27，按最近改动优先排列。本文汇总已落地的主要改动，不代替 Git 历史。[迭代计划](scripts/bench/ITERATIONS.md)单独记录待验证的方案。后续每次改动补记问题、方案、代码、验证口径、代价和回退方式。
 
+## 2026-12-27 · 统一评测阶段 3：LLM 评委与人工校准
+
+- **问题**：多意图（关键词覆盖）与模糊意图（疑问词+无写操作）的规则代理较粗，会把“没追问却直接推热门商品”误判为通过；需要按阿里 Judge 四原则（单一职责、先推理后判断、正反例、结构化 JSON）加 LLM 评委，并与人工判断校准。
+- 方案：新增 [judge.py](scripts/eval/judge.py)（`clarification_quality`、`multi_intent_coverage` 两个单一职责评委；先 reasoning 后 `pass/fail/unknown`；正反例；严格 JSON；信息不足返回 unknown）、[run_judge.ps1](scripts/eval/run_judge.ps1)、人工校准集 `quality/agent_eval/calibration/human_labels.jsonl`（24 条，单人复核）；[client.py](app/llm/client.py) 为 DMXAPI 的 `eval_judge` 角色启用 `json_object`。
+- 结果（见 [JUDGE.md](scripts/eval/JUDGE.md)）：`clarification_quality` 20 条 pass 14 / fail 6，人工一致 **12/12 = 100%**，与规则代理 17/20 = 85%（amb-05/18/19 规则误判通过）；`multi_intent_coverage` 20 条 pass 12 / fail 7 / unknown 1，人工一致 **10/11 = 90.9%**（mi-11 是 rubric 边界分歧：评委认为“明确说明不在服务范围”算覆盖，人工按未完成判 fail），与规则 19/19；共 40 次调用 / 17,451 tokens / 0.01615 元。
+- 验证：[test_eval_judge.py](tests/test_eval_judge.py) 覆盖 JSON/代码块/非法 verdict/夹带说明文字解析，全量非集成 257 通过、38 跳过。
+- 局限：校准集 24 条单人复核、非盲测；评委与被测系统同一底座模型（qwen3.8-flash）；目前只覆盖两个指标，忠实性/幻觉、开放题任务完成度待补；mi-11 暴露的 rubric 边界需收紧。
+
 ## 2026-12-27 · 模糊购物车写请求先澄清（依据阿里意图识别实践）
 
 - **问题**：统一评测阶段 2 发现模糊意图 amb-11/12：购物车有两件商品时用户只说“帮我取消勾选”“把购物车里的东西删掉”，模型直接对两件都执行了写操作（17/20）。根因是目标解析不出时无条件信任模型从快照选的条目；阿里《AI Agent 应用精细化评测》对模糊意图的口径是“追问 > 猜测 > 幻觉”。

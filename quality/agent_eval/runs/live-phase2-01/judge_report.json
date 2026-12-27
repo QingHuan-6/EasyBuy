@@ -1,0 +1,57 @@
+{
+  "clarification_quality": {
+    "cases": 20,
+    "pass_": 14,
+    "fail": 6,
+    "unknown": 0,
+    "human_calibration": {
+      "n": 12,
+      "judged": 12,
+      "agree": 12,
+      "agreement": 1.0,
+      "disagreements": []
+    },
+    "rule_agreement": {
+      "n": 20,
+      "agree": 17,
+      "rate": 0.85,
+      "disagreements": [
+        "amb-05",
+        "amb-18",
+        "amb-19"
+      ]
+    }
+  },
+  "multi_intent_coverage": {
+    "cases": 20,
+    "pass_": 12,
+    "fail": 7,
+    "unknown": 1,
+    "human_calibration": {
+      "n": 12,
+      "judged": 11,
+      "agree": 10,
+      "agreement": 0.9091,
+      "disagreements": [
+        {
+          "id": "mi-11",
+          "judge": "pass",
+          "human": "fail",
+          "reasoning": "助手明确回应了优惠券查询结果（无可用），并针对待付款订单查询说明了服务范围限制及替代方案，两个诉求均得到处理。",
+          "note": "优惠券答了，订单部分推给其他页面未完成"
+        }
+      ]
+    },
+    "rule_agreement": {
+      "n": 19,
+      "agree": 19,
+      "rate": 1.0,
+      "disagreements": []
+    }
+  },
+  "usage": {
+    "calls": 40,
+    "total_tokens": 17451,
+    "recorded_cny": 0.01615
+  }
+}
