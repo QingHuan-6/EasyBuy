@@ -66,6 +66,7 @@ class ExecutionProgress:
                 "操作重复": "重复操作，已拦截",
                 "请先确认商品": "需要先确认商品",
                 "本轮仅允许查询": "当前仅允许查询",
+                "请说明要操作哪件商品（可提供商品名称或序号）。": "目标不明确，需先确认商品",
             }.get(str(reason), "未完成，请核对结果")
             await self._publish(
                 f"{label} · {detail}", "running" if self.pending else "failed"

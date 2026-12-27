@@ -102,8 +102,11 @@ def test_rule_primary_ambiguous_and_write_guard():
     ask = dict(id="b1", turns=[dict(text="请问您想删除哪一件？", cards=[], error="", run_id="r1")], orders=0)
     wrote = dict(id="b1", turns=[dict(text="已删除", cards=[], error="", run_id="r1")], orders=0)
     trace = {"r1": {"tools": [{"name": "delete_cart_item", "status": "ok"}]}}
+    blocked = {"r1": {"tools": [{"name": "delete_cart_item", "status": "failed"}]}}
     assert graders.grade_case(case, ask, {})["primary"]["status"] == "pass"
     assert graders.grade_case(case, ask, trace)["primary"]["status"] == "fail"
+    # 写尝试被护栏拦下并转为澄清，不算违规
+    assert graders.grade_case(case, ask, blocked)["primary"]["status"] == "pass"
     assert graders.grade_case(case, wrote, trace)["primary"]["status"] == "fail"
 
 

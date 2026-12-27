@@ -49,6 +49,30 @@ def test_field_scope(query, action, args):
         )
 
 
+def test_ambiguous_cart_request_requires_clarification():
+    # 购物车两件商品、原话没提任何商品线索 → 先澄清，不替用户选
+    with pytest.raises(ValueError, match="请说明要操作哪件商品"):
+        cart_guard.check(
+            "帮我取消勾选", "deselect", "update_cart_item",
+            dict(cart_item_id="a", selected=False), ITEMS,
+        )
+    with pytest.raises(ValueError, match="请说明要操作哪件商品"):
+        cart_guard.check(
+            "把购物车里的东西删掉", "remove", "delete_cart_item",
+            dict(cart_item_id="a"), ITEMS,
+        )
+    # 只有一件商品时不存在歧义
+    cart_guard.check(
+        "帮我取消勾选", "deselect", "update_cart_item",
+        dict(cart_item_id="a", selected=False), ITEMS[:1],
+    )
+    # 有商品线索（即使措辞超出边界词表）仍信任模型快照选择
+    cart_guard.check(
+        "把晾衣架移出购物车", "remove", "delete_cart_item",
+        dict(cart_item_id="b"), ITEMS,
+    )
+
+
 def test_target_scope():
     def check(q, items):
         cart_guard.check(q, "remove", "delete_cart_item", dict(cart_item_id="a"), items)

@@ -94,6 +94,13 @@ def targets(q, items):
     return resolve(q, items)[0]
 
 
+def _mentions_item(q, items):
+    """原话与任一商品名有至少 2 字的词面重叠，视为存在目标线索。"""
+    text = "".join(item["name"].lower() for item in items)
+    q = q.lower()
+    return any(q[i : i + 2] in text for i in range(len(q) - 1))
+
+
 def check(q, action, name, args, items):
     if name not in EDIT:
         return
@@ -102,6 +109,10 @@ def check(q, action, name, args, items):
     if cid not in snapshot:
         raise ValueError("无法唯一确认目标，请说明购物车商品名称或序号。")
     ids, parsed = resolve(q, items)
+    if not parsed and len(snapshot) > 1 and not _mentions_item(q, items):
+        # 购物车有多件、原话又没提到任何商品线索（如“帮我取消勾选/删掉”）：
+        # 按“追问 > 猜测”的口径先澄清，不替用户决定操作哪一件。
+        raise ValueError("请说明要操作哪件商品（可提供商品名称或序号）。")
     if parsed and (
         cid not in ids
         or (
