@@ -1,0 +1,32 @@
+# 依赖与构建产物
+node_modules/
+.venv/
+.vectors/
+.gradle/
+build/
+dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.apk
+*.aab
+*.class
+
+# 本地数据与密钥（请勿提交）
+.local/
+.env
+*.key
+*.dpapi
+uploads/
+mysql-data/
+models/
+objects/
+vector-env/
+*.db
+*.sqlite
+
+# 日志与临时文件
+*.log
+*.err
+*.pid
+*.tmp

@@ -1,0 +1,8 @@
+{"id":"agent_e2e_001","query":"你好"}
+{"id":"agent_e2e_002","query":"给家里老人换手机，想要屏幕大点，三千五封顶"}
+{"id":"agent_e2e_003","query":"小米17 Max和17 Ultra怎么选？不玩游戏，更在乎续航"}
+{"id":"agent_e2e_004","query":"把刚才推荐的第一款加入购物车","history":["请只推荐华为 FreeBuds Pro 5 这款耳机，介绍一下通勤降噪表现。"],"action":"add","target":"p_digital_007"}
+{"id":"agent_e2e_005","query":"删除第二个商品","seed":["p_food_001","p_food_003"],"action":"remove"}
+{"id":"agent_e2e_006","query":"确认下单","action":"empty_checkout","case_type":"empty_checkout","expected_ack_terms":["空","没有","未选","无法","不能","暂无","还没","先选择","先添加"]}
+{"id":"agent_e2e_007","query":"护肤品不要含酒精，没列全成分的先别算进去"}
+{"id":"agent_e2e_008","query":"我拍照找同款","image_path":"quality/data/ecommerce_agent_dataset/3_服饰运动/images/p_clothes_001_live.jpg","image_product":"p_clothes_001","case_type":"image_same"}

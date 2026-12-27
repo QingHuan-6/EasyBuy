@@ -1,0 +1,5 @@
+{"id":"noinv_toilet_001","case_type":"no_inventory","query":"给我推荐一款好用的马桶","expected_no_product_refs":true,"forbidden_terms":["<item>"]}
+{"id":"noinv_toilet_002","case_type":"no_inventory","query":"网上看到一款智能马桶，咱家有类似的吗？没有就直说","expected_no_product_refs":true,"forbidden_terms":["<item>"]}
+{"id":"noinv_toilet_003","case_type":"no_inventory","query":"家用坐便器有没有推荐","expected_no_product_refs":true,"forbidden_terms":["<item>"]}
+{"id":"noinv_bath_001","case_type":"no_inventory","query":"卫生间只有六十厘米宽，想装个带镜子的浴室柜，店里有货吗","expected_no_product_refs":true,"forbidden_terms":["<item>"]}
+{"id":"noinv_bath_002","case_type":"no_inventory","query":"不想要普通淋浴喷头，能恒温的花洒套装有没有现货","expected_no_product_refs":true,"forbidden_terms":["<item>"]}

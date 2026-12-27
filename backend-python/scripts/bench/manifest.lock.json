@@ -1,0 +1,40 @@
+{
+  "image_bytes": 121776434,
+  "products": 5000,
+  "seed": 20261217,
+  "sha256": {
+    "agent.jsonl": "812672ced5360e5bc38e841c07124e3c0bf268c315bc54e9c4a0f3a7fdd5ca0c",
+    "answers.jsonl": "b11ef6e323f32caa15c3f764565fbd86189c162aef7011e66355556e0ca104c2",
+    "catalog.jsonl": "9c64b57eb00ff3256e1020d3d48997b1bf3f143d8582783cdd9cb8d7bd1dd2d2",
+    "dev.jsonl": "8aea82e241100c7868894d16f76c2bb89c2a88954f4e158fed21fabab38b40bb",
+    "media.jsonl": "c59dbbac29202379abe3e38569f2392a013110082d6ebd0c1b66c60be76bb42a",
+    "test.jsonl": "5e4321d48130ad5090519615f365a06a611e5be69c839ebd3d5a8b35c94b0bf6",
+    "text.jsonl": "6cb62ec5cfce9e3e966ded13b66333999930f8e024ec12bc3e97ac63cd45925e",
+    "visual.jsonl": "8f3e26e4b67ead8335867092fb318f80d1232b46473541e6d1ca9bad9ec6e038",
+    "visual_products.jsonl": "9f8b996d22141ac25b631be55b2f35b2a4cea2a449cbd806a964a1cf273fd316"
+  },
+  "sources": {
+    "MIPR": [
+      "leequeue/MIPR",
+      "3a03c3101d493b6e10a3fa3b32bedadede8973ba"
+    ],
+    "eMCR": [
+      "alibabagroup/eMCR",
+      "4db72e546befae3e076ac589e458a38cfd350bc3"
+    ]
+  },
+  "split": {
+    "dev": 60,
+    "test": 240
+  },
+  "tasks": {
+    "decision": 20,
+    "intent": 40,
+    "memory": 20,
+    "safety": 10,
+    "text": 150,
+    "transaction": 20,
+    "visual": 40
+  },
+  "visual_products": 535
+}
