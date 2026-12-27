@@ -65,6 +65,7 @@ class Model:
                 "memory_summary",
                 "product_filter",
                 "eval_judge",
+                "eval_gen",
             }:
                 body["response_format"] = {"type": "json_object"}
                 body["messages"] = [

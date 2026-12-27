@@ -1,0 +1,30 @@
+{
+  "name": "gen-knowledge-01",
+  "version": 1,
+  "generator": "dmxapi qwen3.8-flash",
+  "prompt_sha": "26daa6453163",
+  "seed": 20261227,
+  "source_db": "xzxg_python_test.knowledge_chunks",
+  "created_at": "2026-12-27 17:35:00",
+  "split": "dev",
+  "counts": {
+    "generated": 30,
+    "valid": 30,
+    "duplicate": 0,
+    "reserved_overlap": 0,
+    "reviewed": 20,
+    "approved": 19,
+    "rejected": 1
+  },
+  "rates": {
+    "valid_rate": 1.0,
+    "duplicate_rate": 0.0,
+    "overlap_rate": 0.0,
+    "approval_rate": 0.95
+  },
+  "filters": {
+    "length": "5-60",
+    "near_dup_jaccard": ">=0.8",
+    "copy_source": "query in source or jaccard(query,title)>=0.5"
+  }
+}

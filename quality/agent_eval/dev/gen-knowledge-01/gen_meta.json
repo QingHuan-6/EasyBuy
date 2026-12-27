@@ -1,0 +1,14 @@
+{
+  "name": "gen-knowledge-01",
+  "seed": 20261227,
+  "n": 30,
+  "valid": 30,
+  "valid_rate": 1.0,
+  "duplicate": 0,
+  "duplicate_rate": 0.0,
+  "reserved_overlap": 0,
+  "overlap_rate": 0.0,
+  "review_sample": 20,
+  "prompt_sha": "26daa6453163",
+  "created_at": "2026-12-27 17:35:00"
+}

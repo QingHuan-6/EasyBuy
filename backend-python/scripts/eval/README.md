@@ -15,6 +15,7 @@
 | `judge.py` | LLM-as-Judge：clarification_quality / multi_intent_coverage / faithfulness / task_completion，单一职责、先推理后判断、正反例、结构化 JSON；含人工校准对比 |
 | `run_judge.ps1` | 评委运行器（设置 DMXAPI 环境变量） |
 | `intent_eval.py` / `run_intent.ps1` | 感知模块：131 条意图识别（准确率、宏平均 P/R、降级触发准确率） |
+| `gen_eval.py` / `run_gen.ps1` | 阶段 4：评测集自动生成 → 自动质检 → 人工审核（review.csv）→ 入库开发集（queries/labels/cases/manifest/report） |
 | `METRIC_COVERAGE.md` | 对照阿里评测体系全部指标的覆盖状态与证据 |
 | `report.py` | 生成质量/成本/性能三栏报告（含模块级诊断指标）到 `quality/agent_eval/runs/` |
 
@@ -63,9 +64,10 @@
 - 知识问答抽样 30 条（`live-knowledge-02`，演示库）：`task_completion` 24/30（人工 10/10）、`faithfulness` 5/30（人工 8/9，评委偏严）；60 次调用 / 39,875 tokens / 0.03614 元。
 - 意图模块（`eval-intent-01`，131 条）：准确率 93.89%、路由 100%、宏平均 P 94.87% / R 94.18%、降级触发 10/10。
 - 指标覆盖总表：[METRIC_COVERAGE.md](METRIC_COVERAGE.md)（✅ 20 项、🟡 9 项、⏸ MCP 2 项搁置、❌ 2 项离线不做）。
+- 自动生成（`dev/gen-knowledge-01`）：生成 30 → 有效 30（100%）、重复 0、与保留集重叠 0、人工抽检 20 条通过 19（95%）；入库开发集 19 条（`queries/labels/cases/manifest/report`）。
 
 ## 待做
 
-- 阶段 3：Judge（单一职责、先推理后判断、正反例、结构化 JSON）与人工校准；多意图/模糊意图规则代理升级
-- 阶段 4：评测集自动生成 + 人工审核入库
-- 接 tool_call（`tool_diagnosis` / `order_diagnosis` 结果适配）、intent/rag 模块执行器、knowledge_qa 实时执行
+- 阶段 5（可选）：版本趋势对比、变更即评测、评测集自演化（线上 bad case 转用例）
+- 生成器扩展到商品/评价来源、多意图/模糊意图类型
+- 补指令遵循、参数映射、模块级耗时、长期记忆并入；多意图跨服务拆解待评估
