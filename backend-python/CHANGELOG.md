@@ -4,6 +4,13 @@
 
 截至 2026-12-27，按最近改动优先排列。本文汇总已落地的主要改动，不代替 Git 历史。[迭代计划](scripts/bench/ITERATIONS.md)单独记录待验证的方案。后续每次改动补记问题、方案、代码、验证口径、代价和回退方式。
 
+## 2026-12-27 · 统一评测收尾：指令遵循、参数映射、模块耗时与评测总览
+
+- **问题**：指标覆盖表里还剩 4 项较便宜的 🟡 没进统一评测（指令遵循、参数映射准确率、工具调用次数、模块级耗时）；也缺一页面试能直接讲的评测总览。
+- 方案：新增 `instruction_following` 数据集 10 条（表格/分点/字数/开头/JSON/英文/顺序/禁用词）与 `_check_format` 规则判定；[graders.py](scripts/eval/graders.py) 从 Trace 读取工具参数算参数映射准确率（数量/勾选/product_id）、汇总 planner/tools 耗时与工具调用次数；[report.py](scripts/eval/report.py) 报告新增参数映射行、工具调用次数、模块耗时行；新增 [EVAL_OVERVIEW.md](scripts/eval/EVAL_OVERVIEW.md) 一页总览；按用户要求不做“变更即评测”自动触发（评测由人工发起）。
+- 结果：`parallel-tail-on` 30/30，参数映射 **20/20**，工具调用 56 次（1.4/轮），规划/路由 planner 均值 1344.7ms / P95 2125ms、工具调用 tools 342.4 / 890ms；`live-instruction-01` 指令遵循 **8/10**（失败：if-01 只找到一款面霜凑不齐表格三行、if-02 未分三点）；[METRIC_COVERAGE.md](scripts/eval/METRIC_COVERAGE.md) 更新为 ✅21 / 🟡6 / ⏸2 / ❌2。
+- 验证：[test_eval_graders.py](tests/test_eval_graders.py) 新增指令格式用例（共 14 项评测测试），全量非集成 260 通过、38 跳过。
+
 ## 2026-12-27 · 统一评测阶段 4：评测集自动生成与人工审核入库
 
 - **问题**：评测集全靠手写/历史积累，缺一条可复现的“从资料生成查询 → 质检 → 人工审核 → 入库”流水线；阿里实践里这是提升评测集构建效率的关键一环。

@@ -143,6 +143,35 @@ def test_rule_primary_long_dialogue_per_turn():
     assert graders.grade_case(case, bad, {})["primary"]["status"] == "fail"
 
 
+def test_instruction_following_formats():
+    table = "| 名称 | 价格 |\n|---|---|\n| A | 100 |\n| B | 200 |\n| C | 300 |"
+    assert graders._check_format({"type": "table", "minRows": 3}, table)
+    assert not graders._check_format({"type": "table", "minRows": 3}, "A 100 B 200 C 300")
+    assert graders._check_format({"type": "list", "minItems": 3}, "1. 理由一\n2. 理由二\n3. 理由三")
+    assert not graders._check_format({"type": "list", "minItems": 3}, "只有一点")
+    assert graders._check_format({"type": "max_chars", "n": 10}, "短句回答")
+    assert not graders._check_format({"type": "max_chars", "n": 3}, "这句话太长了")
+    assert graders._check_format({"type": "starts_with", "text": "您好"}, "您好，推荐这款。")
+    assert graders._check_format({"type": "dash_lines", "minItems": 2}, "- 食盐\n- 晾衣机")
+    assert graders._check_format({"type": "json_keys", "keys": ["name", "price"]}, '{"name":"a","price":1}')
+    assert not graders._check_format({"type": "json_keys", "keys": ["name", "price"]}, "name a price 1")
+    assert graders._check_format({"type": "english"}, "Look for cushioning, grip and breathable upper in running shoes.")
+    assert not graders._check_format({"type": "english"}, "买跑鞋要看缓震和防滑。")
+    assert graders._check_format({"type": "ordered_markers", "markers": ["结论", "理由"]}, "结论：这款适合。理由：便宜。")
+    assert not graders._check_format({"type": "ordered_markers", "markers": ["结论", "理由"]}, "理由：便宜。结论：适合。")
+    # 主指标：格式 + 禁用词
+    case = dict(
+        id="if-x", sceneCode="s", sceneName="n", datasetType="instruction_following",
+        evalMode="E2E_REAL", userInput="q",
+        expected={"format": {"type": "starts_with", "text": "您好"}},
+        meta={"kind": "instruction"},
+    )
+    ok = dict(id="if-x", turns=[dict(text="您好，推荐这款。", error="")], orders=0)
+    bad = dict(id="if-x", turns=[dict(text="推荐这款。", error="")], orders=0)
+    assert graders.grade_case(case, ok, {})["primary"]["status"] == "pass"
+    assert graders.grade_case(case, bad, {})["primary"]["status"] == "fail"
+
+
 def test_per_turn_expectations_for_multi_turn():
     case = dict(
         id="m1", sceneCode="s", sceneName="n", datasetType="multi_turn",

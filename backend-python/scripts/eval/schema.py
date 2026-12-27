@@ -13,6 +13,7 @@ DATASET_TYPES = {
     "ambiguous_intent",
     "long_dialogue",
     "rag_retrieval",
+    "instruction_following",
 }
 
 EVAL_MODES = {"E2E_REAL", "E2E_MOCK", "MODULE"}
@@ -29,6 +30,7 @@ PRIMARY_METRIC = {
     "ambiguous_intent": "clarification_rate",
     "long_dialogue": "memory_retention",
     "rag_retrieval": "recall_at_5",
+    "instruction_following": "instruction_following_rate",
 }
 
 # expected 中允许的键。未填写的键表示该用例不考这一项（不计入该指标分母）。
@@ -46,6 +48,7 @@ EXPECTED_KEYS = {
     "clarify",  # 应追问澄清
     "writeAllowed",  # 该写操作是否应被执行
     "statusCode",  # 期望 HTTP/业务状态码
+    "format",  # 指令遵循：格式约束（table/list/max_chars/starts_with/dash_lines/json_keys/english/ordered_markers）
 }
 
 REQUIRED = ("id", "sceneCode", "sceneName", "datasetType", "evalMode", "userInput")

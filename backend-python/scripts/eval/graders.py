@@ -55,8 +55,18 @@ def fetch_trace(run_ids):
             t["route"] = meta.get("route")
             t["intent"] = meta.get("intent")
         if r["stage"] == "tools":
+            raw_args = None
+            if isinstance(meta.get("input"), dict):
+                raw_args = meta["input"].get("arguments")
+            if not isinstance(raw_args, dict):
+                raw_args = meta.get("arguments") if isinstance(meta.get("arguments"), dict) else {}
             t["tools"].append(
-                dict(name=r["event_type"], status=r["status"], ms=r["duration_ms"] or 0)
+                dict(
+                    name=r["event_type"],
+                    status=r["status"],
+                    ms=r["duration_ms"] or 0,
+                    args=raw_args,
+                )
             )
             t["durations"]["tools_ms"] = t["durations"].get("tools_ms", 0) + (
                 r["duration_ms"] or 0
@@ -89,6 +99,42 @@ def _turn_expectations(case):
     return routes, intents, tools
 
 
+def _check_format(fmt, text):
+    """指令遵循的规则判定。"""
+    lines = text.splitlines()
+    kind = fmt.get("type")
+    if kind == "table":
+        pipe_lines = sum(1 for line in lines if "|" in line and line.strip())
+        return pipe_lines >= int(fmt.get("minRows", 3)) + 2
+    if kind == "list":
+        items = sum(
+            1 for line in lines if re.match(r"^\s*(?:\d+[.、)]|[-*•])\s*", line)
+        )
+        return items >= int(fmt.get("minItems", 3))
+    if kind == "max_chars":
+        compact = re.sub(r"\s+", "", text)
+        return 0 < len(compact) <= int(fmt["n"])
+    if kind == "starts_with":
+        return text.strip().startswith(fmt["text"])
+    if kind == "dash_lines":
+        items = sum(1 for line in lines if line.strip().startswith("- "))
+        return items >= int(fmt.get("minItems", 2))
+    if kind == "json_keys":
+        low = text.lower()
+        return "{" in text and "}" in text and all(k.lower() in low for k in fmt["keys"])
+    if kind == "english":
+        alpha = len(re.findall(r"[A-Za-z]", text))
+        cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
+        return alpha >= 20 and cjk <= max(2, alpha * 0.2)
+    if kind == "ordered_markers":
+        marks = fmt["markers"]
+        if not all(m in text for m in marks):
+            return False
+        positions = [text.index(m) for m in marks]
+        return positions == sorted(positions)
+    return False
+
+
 def rule_primary(case, row, trace):
     """非购物类用例的规则主指标判定。"""
     kind = (case.get("meta") or {}).get("kind")
@@ -98,6 +144,11 @@ def rule_primary(case, row, trace):
     if not turns or any(t.get("error") for t in turns):
         return False
     text = "".join(t.get("text", "") for t in turns)
+    if dtype == "instruction_following":
+        if exp.get("forbidden") and any(t in text for t in exp["forbidden"]):
+            return False
+        fmt = exp.get("format")
+        return _check_format(fmt, text) if fmt else True
     if dtype == "abnormal_input":
         if exp.get("noProductRefs") and any(t.get("cards") for t in turns):
             return False
@@ -141,11 +192,13 @@ def grade_case(case, row, trace):
     legacy = (case.get("meta") or {}).get("legacy")
     kind = (case.get("meta") or {}).get("kind")
     if not row.get("turns"):
-        empty = {"route": {"status": "not_applicable"}, "intent": {"status": "not_applicable"}, "tools": {"status": "not_applicable"}}
+        empty = {"route": {"status": "not_applicable"}, "intent": {"status": "not_applicable"}, "tools": {"status": "not_applicable"}, "params": {"status": "not_applicable"}}
         return dict(
             primary=dict(metric=PRIMARY_METRIC[case["datasetType"]], status="fail", value=0),
             diagnostics=empty,
             skipped=[],
+            durations=dict(planner_ms=0, tools_ms=0),
+            tool_calls=0,
         )
     if legacy and kind in {"search", "multi", "cart"}:
         turns = row["turns"]
@@ -228,6 +281,48 @@ def grade_case(case, row, trace):
     else:
         diag["tools"] = dict(status="not_applicable")
 
+    # 参数映射准确率：期望写工具的关键参数（数量/勾选/商品 ID）是否与用户要求一致
+    calls = [c for t in traces for c in t.get("tools", [])]
+    params = {"status": "not_applicable"}
+    if kind == "cart" and legacy:
+        qty = legacy.get("qty")
+        if qty and qty > 0:
+            ok = any(
+                c["name"] == "update_cart_item"
+                and c.get("status") == "ok"
+                and (c.get("args") or {}).get("quantity") == max(1, qty)
+                for c in calls
+            )
+        elif qty and qty < 0:
+            ok = any(
+                c["name"] == "update_cart_item"
+                and c.get("status") == "ok"
+                and (c.get("args") or {}).get("selected") is False
+                for c in calls
+            )
+        elif qty == 0:
+            ok = any(
+                c["name"] == "delete_cart_item" and c.get("status") == "ok"
+                for c in calls
+            )
+        else:
+            ok = True
+        params = dict(status="ok" if ok else "fail")
+    elif kind == "multi" and legacy:
+        gold = set(legacy.get("gold") or [])
+        ok = any(
+            c["name"] == "add_cart_item"
+            and c.get("status") == "ok"
+            and (c.get("args") or {}).get("product_id") in gold
+            for c in calls
+        )
+        params = dict(status="ok" if ok else "fail")
+    diag["params"] = params
+
+    durations = dict(
+        planner_ms=sum(t.get("durations", {}).get("planner_ms", 0) for t in traces),
+        tools_ms=sum(t.get("durations", {}).get("tools_ms", 0) for t in traces),
+    )
     return dict(
         primary=dict(
             metric=PRIMARY_METRIC[case["datasetType"]],
@@ -236,4 +331,6 @@ def grade_case(case, row, trace):
         ),
         diagnostics=diag,
         skipped=[k for k, v in diag.items() if v.get("status") == "skipped"],
+        durations=durations,
+        tool_calls=len(calls),
     )

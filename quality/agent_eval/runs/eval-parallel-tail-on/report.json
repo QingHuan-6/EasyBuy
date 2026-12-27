@@ -29,11 +29,18 @@
         "calls": 44,
         "ok_calls": 44,
         "rate": 1.0
+      },
+      "parameter_mapping_accuracy": {
+        "applicable": 20,
+        "correct": 20,
+        "rate": 1.0
       }
     },
     "cost": {
       "model_calls": 217,
       "avg_model_calls_per_turn": 5.42,
+      "tool_calls": 56,
+      "avg_tool_calls_per_turn": 1.4,
       "total_tokens": 140473,
       "recorded_cny": 0.09944
     },
@@ -52,6 +59,16 @@
         "n": 40,
         "mean": 1699,
         "p95": 2187
+      },
+      "planner_ms": {
+        "n": 30,
+        "mean": 1344.7,
+        "p95": 2125
+      },
+      "tools_ms": {
+        "n": 30,
+        "mean": 342.4,
+        "p95": 890
       }
     }
   },
@@ -83,11 +100,18 @@
           "calls": 34,
           "ok_calls": 34,
           "rate": 1.0
+        },
+        "parameter_mapping_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
         }
       },
       "cost": {
         "model_calls": 124,
         "avg_model_calls_per_turn": 6.2,
+        "tool_calls": 34,
+        "avg_tool_calls_per_turn": 1.7,
         "total_tokens": 89327,
         "recorded_cny": 0.06344
       },
@@ -106,6 +130,16 @@
           "n": 20,
           "mean": 1580,
           "p95": 2000
+        },
+        "planner_ms": {
+          "n": 20,
+          "mean": 1030.9,
+          "p95": 1421
+        },
+        "tools_ms": {
+          "n": 20,
+          "mean": 294.6,
+          "p95": 796
         }
       }
     },
@@ -136,11 +170,18 @@
           "calls": 10,
           "ok_calls": 10,
           "rate": 1.0
+        },
+        "parameter_mapping_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
         }
       },
       "cost": {
         "model_calls": 93,
         "avg_model_calls_per_turn": 4.65,
+        "tool_calls": 22,
+        "avg_tool_calls_per_turn": 1.1,
         "total_tokens": 51146,
         "recorded_cny": 0.036
       },
@@ -159,6 +200,16 @@
           "n": 20,
           "mean": 1818,
           "p95": 2187
+        },
+        "planner_ms": {
+          "n": 10,
+          "mean": 1972.2,
+          "p95": 2217
+        },
+        "tools_ms": {
+          "n": 10,
+          "mean": 438,
+          "p95": 1092
         }
       }
     }
@@ -191,11 +242,18 @@
           "calls": 14,
           "ok_calls": 14,
           "rate": 1.0
+        },
+        "parameter_mapping_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
         }
       },
       "cost": {
         "model_calls": 64,
         "avg_model_calls_per_turn": 6.4,
+        "tool_calls": 14,
+        "avg_tool_calls_per_turn": 1.4,
         "total_tokens": 52966,
         "recorded_cny": 0.03248
       },
@@ -214,6 +272,16 @@
           "n": 10,
           "mean": 1878,
           "p95": 2359
+        },
+        "planner_ms": {
+          "n": 10,
+          "mean": 1092.6,
+          "p95": 1687
+        },
+        "tools_ms": {
+          "n": 10,
+          "mean": 525.9,
+          "p95": 890
         }
       }
     },
@@ -244,11 +312,18 @@
           "calls": 20,
           "ok_calls": 20,
           "rate": 1.0
+        },
+        "parameter_mapping_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
         }
       },
       "cost": {
         "model_calls": 60,
         "avg_model_calls_per_turn": 6.0,
+        "tool_calls": 20,
+        "avg_tool_calls_per_turn": 2.0,
         "total_tokens": 36361,
         "recorded_cny": 0.03096
       },
@@ -267,6 +342,16 @@
           "n": 10,
           "mean": 1283,
           "p95": 1734
+        },
+        "planner_ms": {
+          "n": 10,
+          "mean": 969.2,
+          "p95": 1234
+        },
+        "tools_ms": {
+          "n": 10,
+          "mean": 63.2,
+          "p95": 108
         }
       }
     },
@@ -297,11 +382,18 @@
           "calls": 10,
           "ok_calls": 10,
           "rate": 1.0
+        },
+        "parameter_mapping_accuracy": {
+          "applicable": 10,
+          "correct": 10,
+          "rate": 1.0
         }
       },
       "cost": {
         "model_calls": 93,
         "avg_model_calls_per_turn": 4.65,
+        "tool_calls": 22,
+        "avg_tool_calls_per_turn": 1.1,
         "total_tokens": 51146,
         "recorded_cny": 0.036
       },
@@ -320,6 +412,16 @@
           "n": 20,
           "mean": 1818,
           "p95": 2187
+        },
+        "planner_ms": {
+          "n": 10,
+          "mean": 1972.2,
+          "p95": 2217
+        },
+        "tools_ms": {
+          "n": 10,
+          "mean": 438,
+          "p95": 1092
         }
       }
     }

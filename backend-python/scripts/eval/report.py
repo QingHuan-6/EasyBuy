@@ -66,6 +66,7 @@ def evaluate(run_dir, label=None):
         "multi_intent",
         "ambiguous_intent",
         "long_dialogue",
+        "instruction_following",
         "tool_call",
     ):
         path = EVAL_ROOT / "datasets" / f"{name}.jsonl"
@@ -103,6 +104,8 @@ def evaluate(run_dir, label=None):
                 error="",
                 diagnostics=graded["diagnostics"],
                 skipped=graded["skipped"],
+                durations=graded.get("durations", {}),
+                tool_calls=graded.get("tool_calls", 0),
                 cost=dict(
                     model_calls=sum(len(t.get("roles", [])) for t in turns),
                     total_tokens=sum(u.get("total_tokens", 0) for u in usage),
@@ -125,6 +128,7 @@ def evaluate(run_dir, label=None):
         route_ok, route_fail = count("route", "ok"), count("route", "fail")
         intent_ok, intent_fail = count("intent", "ok"), count("intent", "fail")
         tool_ok, tool_fail = count("tools", "ok"), count("tools", "fail")
+        param_ok, param_fail = count("params", "ok"), count("params", "fail")
         calls = sum(
             r["diagnostics"]["tools"].get("calls", 0)
             for r in rows_
@@ -158,6 +162,11 @@ def evaluate(run_dir, label=None):
                 ok_calls=ok_calls,
                 rate=round(ok_calls / calls, 4) if calls else None,
             ),
+            parameter_mapping_accuracy=dict(
+                applicable=param_ok + param_fail,
+                correct=param_ok,
+                rate=round(param_ok / (param_ok + param_fail), 4) if param_ok + param_fail else None,
+            ),
         )
 
     def aggregate(rows_):
@@ -169,7 +178,10 @@ def evaluate(run_dir, label=None):
         calls = sum(r["cost"]["model_calls"] for r in rows_)
         tokens = sum(r["cost"]["total_tokens"] for r in rows_)
         cny = sum(r["cost"]["recorded_cny"] for r in rows_)
+        tool_calls = sum(r.get("tool_calls", 0) for r in rows_)
         turns = sum(len(r["latency"]["ttft_ms"]) for r in rows_)
+        planner_ms = [r.get("durations", {}).get("planner_ms", 0) for r in rows_]
+        tools_ms = [r.get("durations", {}).get("tools_ms", 0) for r in rows_]
         return dict(
             cases=total,
             passed=passed,
@@ -179,6 +191,8 @@ def evaluate(run_dir, label=None):
             cost=dict(
                 model_calls=calls,
                 avg_model_calls_per_turn=round(calls / turns, 2) if turns else None,
+                tool_calls=tool_calls,
+                avg_tool_calls_per_turn=round(tool_calls / turns, 2) if turns else None,
                 total_tokens=tokens,
                 recorded_cny=round(cny, 5),
             ),
@@ -186,6 +200,8 @@ def evaluate(run_dir, label=None):
                 ttft_ms=dict(n=len(ttft), mean=round(statistics.mean(ttft)) if ttft else None, p95=p95(ttft) if ttft else None),
                 message_end_ms=dict(n=len(end), mean=round(statistics.mean(end)) if end else None, p95=p95(end) if end else None),
                 after_content_ms=dict(n=len(after), mean=round(statistics.mean(after)) if after else None, p95=p95(after) if after else None),
+                planner_ms=dict(n=len(planner_ms), mean=round(statistics.mean(planner_ms), 1) if planner_ms else None, p95=round(p95(planner_ms), 1) if planner_ms else None),
+                tools_ms=dict(n=len(tools_ms), mean=round(statistics.mean(tools_ms), 1) if tools_ms else None, p95=round(p95(tools_ms), 1) if tools_ms else None),
             ),
         )
 
@@ -245,12 +261,14 @@ def render_markdown(s):
         f"| 意图识别准确率 | {m['intent_accuracy']['applicable']} | {m['intent_accuracy']['correct']} | {fmt(m['intent_accuracy']['rate'])} | {m['intent_accuracy']['skipped']} |",
         f"| 工具决策准确率 | {m['tool_decision_accuracy']['applicable']} | {m['tool_decision_accuracy']['correct']} | {fmt(m['tool_decision_accuracy']['rate'])} | {m['tool_decision_accuracy']['skipped']} |",
         f"| 工具调用成功率 | {m['tool_call_success_rate']['calls']} 次调用 | {m['tool_call_success_rate']['ok_calls']} | {fmt(m['tool_call_success_rate']['rate'])} | - |",
+        f"| 参数映射准确率 | {m['parameter_mapping_accuracy']['applicable']} | {m['parameter_mapping_accuracy']['correct']} | {fmt(m['parameter_mapping_accuracy']['rate'])} | - |",
         "",
         "> 口径：路由不匹配时，意图/工具指标标 skipped，不计入分子分母，只在路由准确率里扣分；没填写的预期项不进入分母。",
         "",
         "## 成本",
         "",
         f"- 模型调用：{o['cost']['model_calls']} 次（平均每轮 {o['cost']['avg_model_calls_per_turn']} 次）",
+        f"- 工具调用：{o['cost'].get('tool_calls', 0)} 次（平均每轮 {o['cost'].get('avg_tool_calls_per_turn')} 次）",
         f"- Token：{o['cost']['total_tokens']}；记录费用：{o['cost']['recorded_cny']} 元",
         "",
         "## 性能",
@@ -262,6 +280,8 @@ def render_markdown(s):
         ("ttft_ms", "首正文等待 ttft"),
         ("message_end_ms", "整轮结束 message_end"),
         ("after_content_ms", "正文结束→message_end"),
+        ("planner_ms", "模块耗时·规划/路由"),
+        ("tools_ms", "模块耗时·工具调用"),
     ):
         v = o["performance"][key]
         lines.append(f"| {label} | {v['n']} | {v['mean']} | {v['p95']} |")

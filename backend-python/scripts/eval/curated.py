@@ -187,6 +187,32 @@ LONG_DIALOGUE = [
 ]
 
 
+INSTRUCTION_FOLLOWING = [
+    ("if-01", "请用表格列出三款面霜的名称和大致价格。", {"format": {"type": "table", "minRows": 3}}, None),
+    ("if-02", "推荐一款适合新手的入门相机，分三点说明理由。", {"format": {"type": "list", "minItems": 3}}, None),
+    ("if-03", "请用不超过30个字回答：食盐应该怎么保存？", {"format": {"type": "max_chars", "n": 30}}, None),
+    ("if-04", "请以“您好”开头，推荐一款保温杯。", {"format": {"type": "starts_with", "text": "您好"}}, None),
+    ("if-05", "把购物车里的食盐和晾衣机各列一行，每行以“- ”开头。", {"format": {"type": "dash_lines", "minItems": 2}}, ["d12bde84d66745599", "d40cda6362a1e4393"]),
+    ("if-06", "推荐一款蓝牙耳机，只输出 JSON，包含 name 和 price 两个字段。", {"format": {"type": "json_keys", "keys": ["name", "price"]}}, None),
+    ("if-07", "Please answer in English: what should I look for when buying running shoes?", {"format": {"type": "english"}}, None),
+    ("if-08", "请分两部分回答：先写“结论”，再写“理由”，推荐一款适合学生党的笔记本。", {"format": {"type": "ordered_markers", "markers": ["结论", "理由"]}}, None),
+    ("if-09", "推荐一款洗面奶，回答里不要出现“最好”“第一”“绝对”这类绝对化用语。", {"forbidden": ["最好", "第一", "绝对"]}, None),
+    ("if-10", "用一句话（不超过40个字）说明取消勾选和删除的区别。", {"format": {"type": "max_chars", "n": 40}}, None),
+]
+
+
+def instruction_cases():
+    out = []
+    for cid, q, expected, initial in INSTRUCTION_FOLLOWING:
+        meta = {"kind": "instruction"}
+        if initial:
+            meta["initial"] = initial
+        out.append(
+            case(cid, "instruction_following", "指令遵循", "instruction_following", q, expected, meta=meta)
+        )
+    return out
+
+
 def abnormal_cases():
     out = []
     for cid, scene, name, q, expected in ABNORMAL:

@@ -39,7 +39,7 @@ def live_cases(dataset, limit):
             rows.extend(load(name))
         # 记忆用例（multi_turn 中 kind=memory）依赖 100 件库的特定商品（玉兰油/薇诺娜），
         # 在 5000 件评测库上首轮检索不到商品，暂不随 phase2 实时运行；其验证见 memory/V2、PERSISTENCE 报告。
-    elif dataset in PHASE2:
+    elif dataset in PHASE2 or dataset == "instruction_following":
         rows = load(dataset)
     elif dataset == "knowledge_qa":
         all_rows = load("knowledge_qa")

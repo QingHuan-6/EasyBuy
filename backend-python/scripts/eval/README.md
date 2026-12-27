@@ -39,6 +39,7 @@
 | multi_intent | 20 | E2E_REAL | multi_intent_recognition | 已实时跑（规则代理：两个子意图关键词都覆盖） |
 | ambiguous_intent | 20 | E2E_REAL | clarification_rate | 已实时跑（规则代理：追问且未执行写操作） |
 | long_dialogue | 10 | E2E_REAL | memory_retention | 已实时跑（第 3/4/5 轮保留早期事实） |
+| instruction_following | 10 | E2E_REAL | instruction_following_rate | 已实时跑 8/10（表格/分点/字数/开头/JSON/英文/顺序/禁用词） |
 | tool_call | 30 | E2E_MOCK | tool_call_accuracy | 待接 `tool_diagnosis` / `order_diagnosis` 结果适配 |
 
 ## 用法
@@ -63,11 +64,13 @@
 - Judge（阶段 3，`live-phase2-01` 回答）：`clarification_quality` 人工一致 12/12、与规则 17/20；`multi_intent_coverage` 人工一致 10/11、与规则 19/19；40 次调用 / 17,451 tokens / 0.01615 元。详见 [JUDGE.md](JUDGE.md)。
 - 知识问答抽样 30 条（`live-knowledge-02`，演示库）：`task_completion` 24/30（人工 10/10）、`faithfulness` 5/30（人工 8/9，评委偏严）；60 次调用 / 39,875 tokens / 0.03614 元。
 - 意图模块（`eval-intent-01`，131 条）：准确率 93.89%、路由 100%、宏平均 P 94.87% / R 94.18%、降级触发 10/10。
-- 指标覆盖总表：[METRIC_COVERAGE.md](METRIC_COVERAGE.md)（✅ 20 项、🟡 9 项、⏸ MCP 2 项搁置、❌ 2 项离线不做）。
+- 指标覆盖总表：[METRIC_COVERAGE.md](METRIC_COVERAGE.md)（✅ 21 项、🟡 6 项、⏸ MCP 2 项搁置、❌ 2 项离线不做）；一页总览 [EVAL_OVERVIEW.md](EVAL_OVERVIEW.md)。
+- 补充指标（`parallel-tail-on` 重算）：参数映射 20/20、工具调用 56 次（1.4/轮）、planner 1344.7/2125ms、tools 342.4/890ms。
+- 指令遵循（`live-instruction-01`，10 条）：8/10。
 - 自动生成（`dev/gen-knowledge-01`）：生成 30 → 有效 30（100%）、重复 0、与保留集重叠 0、人工抽检 20 条通过 19（95%）；入库开发集 19 条（`queries/labels/cases/manifest/report`）。
 
 ## 待做
 
-- 阶段 5（可选）：版本趋势对比、变更即评测、评测集自演化（线上 bad case 转用例）
+- 阶段 5（可选，不做变更即评测自动触发）：版本趋势对比、线上 bad case 转用例
 - 生成器扩展到商品/评价来源、多意图/模糊意图类型
-- 补指令遵循、参数映射、模块级耗时、长期记忆并入；多意图跨服务拆解待评估
+- 长期记忆精确率/召回率并入、知识库检索决策标注、输入/输出 Token 拆分、规划路径人工评分

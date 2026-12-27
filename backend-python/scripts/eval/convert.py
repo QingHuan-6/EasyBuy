@@ -406,6 +406,7 @@ def build_all():
         "multi_intent": curated.multi_intent_cases(),
         "ambiguous_intent": curated.ambiguous_cases(),
         "long_dialogue": curated.long_dialogue_cases(),
+        "instruction_following": curated.instruction_cases(),
         "tool_call": tool_mock_cases(),
     }
     return datasets

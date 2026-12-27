@@ -115,6 +115,18 @@
       ]
     },
     {
+      "name": "instruction_following",
+      "file": "datasets/instruction_following.jsonl",
+      "datasetType": "instruction_following",
+      "module": "module",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "instruction_following_rate",
+      "count": 10,
+      "sources": [
+        "scripts/eval/curated.py"
+      ]
+    },
+    {
       "name": "tool_call",
       "file": "datasets/tool_call.jsonl",
       "datasetType": "tool_call",

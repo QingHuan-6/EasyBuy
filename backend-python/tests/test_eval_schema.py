@@ -17,6 +17,7 @@ EXPECTED_COUNTS = {
     "multi_intent": 20,
     "ambiguous_intent": 20,
     "long_dialogue": 10,
+    "instruction_following": 10,
     "tool_call": 30,
 }
 
