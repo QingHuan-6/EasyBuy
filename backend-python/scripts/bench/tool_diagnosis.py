@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import time
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
@@ -106,6 +107,12 @@ def final(text):
 async def run(user, q, action, outputs, client=None, drop=False):
     aid, sid, _ = user
 
+    with db() as d:
+        initial = {
+            r["product_id"]: [r["quantity"], r["selected"]]
+            for r in d.all("select * from cart_items where account_id=%s", aid)
+        }
+
     async def plan(*args):
         return dict(
             _plan("cart_service", q), slots={"action": action}, keep=0, direct_answer=""
@@ -123,13 +130,31 @@ async def run(user, q, action, outputs, client=None, drop=False):
         patch.object(orchestrator, "case_plan", plan),
         patch.object(orchestrator, "execute", execute),
     ):
-        frames = await stream(
+        t0 = time.monotonic()
+        events = []
+        timeline = []
+        async for f in await stream(
             dict(account_id=aid, status="active", role="user"),
             sid,
             dict(content=q, client_message_id=client or uid("msg")),
             Script(outputs),
-        )
-        events = [json.loads(f.split("data: ", 1)[1]) async for f in frames]
+        ):
+            e = json.loads(f.split("data: ", 1)[1])
+            ms = round((time.monotonic() - t0) * 1000)
+            events.append(e)
+            item = dict(ms=ms, type=e["type"])
+            part = e.get("block") or e.get("part") or {}
+            if part.get("type"):
+                item["block"] = part["type"]
+                if part["type"] == "cart_state" and "cart" in part:
+                    snap = {
+                        x["productId"]: [x["quantity"], int(x["selected"])]
+                        for x in part["cart"]["items"]
+                    }
+                    item["changed"] = snap != initial
+            if e["type"] == "text_delta" and (e.get("delta") or "").strip():
+                item["text"] = True
+            timeline.append(item)
     rid = events[0]["run_id"]
     with db() as d:
         cart = {
@@ -141,6 +166,14 @@ async def run(user, q, action, outputs, client=None, drop=False):
             "select event_type,status,error from agent_trace_events where run_id=%s and stage='tools' order by created_at,trace_event_id",
             rid,
         )
+    first_text = next((x["ms"] for x in timeline if x.get("text")), None)
+    first_receipt = next(
+        (x["ms"] for x in timeline if x.get("block") == "cart_state" and x.get("changed")),
+        None,
+    )
+    message_end = next(
+        (x["ms"] for x in timeline if x["type"] == "message_end"), None
+    )
     return dict(
         run=rid,
         status=state,
@@ -148,6 +181,16 @@ async def run(user, q, action, outputs, client=None, drop=False):
         answer="".join(e["delta"] for e in events if e["type"] == "text_delta"),
         cart=cart,
         duplicate=any(e.get("stage") == "duplicate_message" for e in events),
+        initial=initial,
+        timeline=timeline,
+        first_text_ms=first_text,
+        first_receipt_ms=first_receipt,
+        text_before_receipt=bool(
+            first_text is not None
+            and first_receipt is not None
+            and first_text < first_receipt
+        ),
+        message_end_ms=message_end,
     )
 
 
@@ -299,12 +342,17 @@ async def main():
             action,
             [tool("get_cart"), write, final("模型自由文案")],
         )
-    path = ROOT / "tool-diagnosis-01"
+    path = ROOT / os.getenv("SHOP_DIAG_DIR", "tool-diagnosis-01")
     path.mkdir(exist_ok=True)
-    file = path / (uid("audit") + ".json")
+    tag = os.getenv("SHOP_DIAG_TAG", "")
+    prefix = f"audit_{tag}_" if tag else "audit_"
+    file = path / (prefix + uid("audit") + ".json")
     file.write_text(json.dumps(out, ensure_ascii=False, indent=2), "utf8")
     print(file)
-    verify(out)
+    if os.getenv("SHOP_CART_RECEIPT", "1") == "1":
+        verify(out)
+    else:
+        print("legacy receipt mode: skip assertions")
     for k, v in out.items():
         if "cart" in v:
             print(

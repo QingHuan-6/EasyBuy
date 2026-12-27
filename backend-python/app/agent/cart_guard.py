@@ -61,13 +61,17 @@ def _matches(word, name):
     )
 
 
-def targets(q, items):
-    """只认明确的序号或唯一商品名称片段，重名或多种规格不能猜。"""
+def resolve(q, items):
+    """解析原话中的目标条目。返回 (ids, parsed)。
+
+    parsed=False 表示措辞无法解析出任何目标（词表未覆盖），与“命中多个候选”
+    的歧义（parsed=True、ids 为空）区分开，后者仍拒绝执行。
+    """
     result = set()
     for ordinal in re.findall("第(" + NUMBER + ")(?:件|个|款|条|项)", q):
         pos = number(ordinal)
         if not pos or pos > len(items):
-            return set()
+            return set(), True
         result.add(items[pos - 1]["cartItemId"])
     for phrase in _BOUNDARY.split(q):
         if (
@@ -80,27 +84,42 @@ def targets(q, items):
             item["cartItemId"] for item in items if _matches(phrase, item["name"])
         }
         if len(matches) > 1:
-            return set()
+            return set(), True
         result.update(matches)
-    return result
+    return result, bool(result)
+
+
+def targets(q, items):
+    """只认明确的序号或唯一商品名称片段，重名或多种规格不能猜。"""
+    return resolve(q, items)[0]
 
 
 def check(q, action, name, args, items):
     if name not in EDIT:
         return
-    ids = targets(q, items)
-    if args["cart_item_id"] not in ids or (
-        len(ids) > 1
-        and (
-            not re.search("都|一起|和|、|以及", q) or re.search("不|别|留|除外|或者", q)
+    cid = args["cart_item_id"]
+    snapshot = {item["cartItemId"] for item in items}
+    if cid not in snapshot:
+        raise ValueError("无法唯一确认目标，请说明购物车商品名称或序号。")
+    ids, parsed = resolve(q, items)
+    if parsed and (
+        cid not in ids
+        or (
+            len(ids) > 1
+            and (
+                not re.search("都|一起|和|、|以及", q)
+                or re.search("不|别|留|除外|或者", q)
+            )
         )
     ):
         raise ValueError("无法唯一确认目标，请说明购物车商品名称或序号。")
+    # parsed=False 时原话超出词表，信任模型从本轮购物车快照中选择的条目，
+    # 仍须通过下面的动作、字段与数量校验；命中多个候选仍拒绝。
     if name == "delete_cart_item":
         if action not in (None, "remove") or re.search("勾选|选中", q):
             raise ValueError("未授权删除")
         return
-    if len(ids) != 1:
+    if parsed and len(ids) != 1:
         raise ValueError("请逐件确认要修改的商品。")
     deselect = bool(re.search("取消(?:勾选|选中)|去掉勾选", q))
     select = bool(re.search("勾选|选中", q))

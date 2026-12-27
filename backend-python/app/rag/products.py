@@ -14,7 +14,7 @@ from app.rag.vectors import (
     post,
     recall,
 )
-from app.store.catalog import products
+from app.store.catalog import products, products_by_ids
 from app.store.mysql import db
 
 
@@ -50,9 +50,10 @@ def search(b):
     vec = recall(q, "products", ranking.setting("product.initial_vector_limit", 80))
     with db() as d:
         rows = products(d, keyword=q)
-        if vec:
-            by_id = {p["productId"]: p for p in products(d)}
-            existing = {p["productId"] for p in rows}
+        existing = {p["productId"] for p in rows}
+        missing = [x for x in vec if x not in existing]
+        if missing:
+            by_id = {p["productId"]: p for p in products_by_ids(d, missing)}
             rows.extend(by_id[x] for x in vec if x in by_id and x not in existing)
     rows = ranking.product_candidates(q, rows)
     candidates = [p["productId"] for p in rows]

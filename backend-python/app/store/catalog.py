@@ -61,6 +61,25 @@ def products(d, pid=None, mid=None, category=None, keyword="", all_status=False)
     return require(rows, "product_not_found", "商品不存在")[0] if pid else rows
 
 
+def products_by_ids(d, ids):
+    """按商品 ID 集合读取上架中的商品卡片，字段与 products() 的非详情分支一致。"""
+    ids = list(dict.fromkeys(x for x in ids if x))
+    if not ids:
+        return []
+    fields = 'p.product_id,coalesce(s.sku_id,"") sku_id,p.merchant_id,m.name merchant_name,p.name,p.brand,p.category_id,p.image_url,p.price,p.market_price,p.stock_status,p.status,p.tags_json,p.selling_points_json,p.recommend_reason,p.risk_notes_json'
+    sql = (
+        "select "
+        + fields
+        + " from products p join merchants m using(merchant_id) left join categories c using(category_id) left join product_skus s on p.product_id=s.product_id and s.is_default=true"
+        + " where p.status='active' and m.status='active' and p.product_id in ("
+        + ",".join(["%s"] * len(ids))
+        + ") order by p.sort_order,p.product_id"
+    )
+    return [
+        ProductCard.model_validate(camel(row)).wire() for row in d.all(sql, *ids)
+    ]
+
+
 def active_merchants(d):
     return list(
         map(

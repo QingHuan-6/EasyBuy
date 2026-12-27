@@ -194,7 +194,7 @@ class ShopAgent:
             self.turn = e["turn"]
             await self.progress.turn(self.turn)
         if kind == "tool_execution_start":
-            if e["name"] in writes:
+            if e["name"] in writes and os.getenv("SHOP_CART_RECEIPT", "1") == "1":
                 self.grounded = True
             await self.progress.start(e["name"])
         if kind == "tool_execution_end":
@@ -528,8 +528,10 @@ class ShopAgent:
         )
         tools = bind(names, self.invoke_validated)
         self.action = plan.get("slots", {}).get("action")
-        self.grounded = cart_guard.needs_receipt(intent, self.q, self.action)
-        self.buffer_cart = intent == "cart_service"
+        # 实验开关：默认开启回执校验；设为 0 可复现加入回执检查前的文案直出行为。
+        receipt = os.getenv("SHOP_CART_RECEIPT", "1") == "1"
+        self.grounded = receipt and cart_guard.needs_receipt(intent, self.q, self.action)
+        self.buffer_cart = receipt and intent == "cart_service"
         allowed = names if os.getenv("SHOP_PROTOCOL") == "v2" else None
         agent = Agent(
             lambda m: self.traced_stream(m, plan, allowed),

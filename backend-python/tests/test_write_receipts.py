@@ -55,15 +55,39 @@ def test_target_scope():
 
     check("请删除购物车里的食盐", ITEMS)
     check("移除第一件", ITEMS)
+    # 原话措辞超出词表时信任模型从本轮快照里选的条目（大厂做法：后端只校验结构化约束）。
+    check("删除食盐罐", ITEMS)
+    check("把购物车里的晾衣架从车里删掉", ITEMS)
     for q, items in [
         ("移除第二件", ITEMS),
         ("删除食盐", []),
         ("删除食盐", ITEMS + [dict(cartItemId="x", name="另一款食盐")]),
-        ("删除食盐罐", ITEMS),
         ("删除晾衣机", ITEMS),
     ]:
         with pytest.raises(ValueError):
             check(q, items)
+
+
+def test_fallback_keeps_field_checks():
+    # 措辞无法解析时不拦正确条目，但数量、字段校验仍然生效。
+    cart_guard.check(
+        "食盐先别删，数量改成2件。", "update", "update_cart_item",
+        dict(cart_item_id="a", quantity=2), ITEMS,
+    )
+    with pytest.raises(ValueError):
+        cart_guard.check(
+            "食盐先别删，数量改成2件。", "update", "update_cart_item",
+            dict(cart_item_id="a", quantity=8), ITEMS,
+        )
+    cart_guard.check(
+        "晾衣机暂时不要了，取消勾选即可。", "deselect", "update_cart_item",
+        dict(cart_item_id="b", selected=False), ITEMS,
+    )
+    with pytest.raises(ValueError):
+        cart_guard.check(
+            "晾衣机暂时不要了，取消勾选即可。", "deselect", "update_cart_item",
+            dict(cart_item_id="b", selected=False, quantity=2), ITEMS,
+        )
 
 
 @pytest.fixture

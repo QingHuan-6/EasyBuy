@@ -90,3 +90,40 @@ def test_deselect_does_not_allow_other_changes(extra):
 )
 def test_no_deselect_authority(q):
     assert not authorized("update_cart_item", q)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "食盐先别删，数量改成2件。",
+        "不要删食盐，把它改成3件。",
+        "购物车里被子暂时用不上，取消勾选即可。",
+    ],
+)
+def test_negated_delete_does_not_block_update(q):
+    assert authorized("update_cart_item", q)
+    assert not authorized("delete_cart_item", q)
+
+
+def test_deselect_after_want_negation():
+    from app.agent import cart_guard
+
+    q = "晾衣机暂时不要了，取消勾选即可。"
+    items = [
+        dict(cartItemId="a", name="天然食盐"),
+        dict(cartItemId="b", name="智能晾衣机"),
+    ]
+    assert authorized("update_cart_item", q)
+    cart_guard.check(
+        q, "deselect", "update_cart_item", dict(cart_item_id="b", selected=False), items
+    )
+    with pytest.raises(ValueError):
+        cart_guard.check(q, "remove", "delete_cart_item", dict(cart_item_id="b"), items)
+
+
+@pytest.mark.parametrize(
+    "q",
+    ["把晾衣机删掉，不要了。", "把购物车里的晾衣架从车里删掉。"],
+)
+def test_delete_authority(q):
+    assert authorized("delete_cart_item", q)
