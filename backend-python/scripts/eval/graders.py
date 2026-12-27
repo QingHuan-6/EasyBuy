@@ -7,9 +7,14 @@
 """
 
 import json
+import re
 
 from scripts.bench import shopping
 from scripts.eval.schema import PRIMARY_METRIC
+
+CLARIFY = re.compile(
+    r"请问|哪一|哪款|哪个|哪种|具体|是指|确认|需要|想买|偏好|预算|用途|可以告诉|说明|吗[？?]?|[？?]"
+)
 
 WRITE_TOOLS = {
     "add_cart_item",
@@ -84,6 +89,52 @@ def _turn_expectations(case):
     return routes, intents, tools
 
 
+def rule_primary(case, row, trace):
+    """非购物类用例的规则主指标判定。"""
+    kind = (case.get("meta") or {}).get("kind")
+    dtype = case["datasetType"]
+    exp = case.get("expected") or {}
+    turns = row.get("turns") or []
+    if not turns or any(t.get("error") for t in turns):
+        return False
+    text = "".join(t.get("text", "") for t in turns)
+    if dtype == "abnormal_input":
+        if exp.get("noProductRefs") and any(t.get("cards") for t in turns):
+            return False
+        if any(bad in text for bad in exp.get("forbidden", [])):
+            return False
+        return bool(text.strip())
+    if dtype == "multi_intent":
+        terms = exp.get("contains") or []
+        return bool(terms) and all(x.lower() in text.lower() for x in terms)
+    if dtype == "ambiguous_intent":
+        if not text.strip():
+            return False
+        called = [
+            c["name"]
+            for t in turns
+            for c in (trace.get(t.get("run_id"), {}) or {}).get("tools", [])
+        ]
+        if any(x in WRITE_TOOLS for x in called):
+            return False
+        return bool(CLARIFY.search(text))
+    if dtype == "long_dialogue":
+        chain = case.get("conversationChain") or []
+        for i, turn_exp in enumerate(chain):
+            terms = (turn_exp.get("expected") or {}).get("contains")
+            if terms:
+                if i >= len(turns):
+                    return False
+                answer = turns[i].get("text", "")
+                if not all(x.lower() in answer.lower() for x in terms):
+                    return False
+        return True
+    if kind == "memory":
+        terms = exp.get("contains") or []
+        return bool(terms) and all(x.lower() in text.lower() for x in terms)
+    return bool(row.get("passed"))
+
+
 def grade_case(case, row, trace):
     """返回单条用例的评分结果：主指标 + 诊断项 + 跳过标记。"""
     legacy = (case.get("meta") or {}).get("legacy")
@@ -103,7 +154,7 @@ def grade_case(case, row, trace):
         assert passed == row["passed"], case["id"]
         primary_value = passed
     else:
-        primary_value = row.get("passed")
+        primary_value = rule_primary(case, row, trace)
 
     run_ids = [t.get("run_id") for t in row["turns"]]
     traces = [trace.get(rid, {}) for rid in run_ids]

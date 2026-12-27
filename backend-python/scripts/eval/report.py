@@ -59,8 +59,18 @@ def evaluate(run_dir, label=None):
         run_dir = RUNS / str(run_dir)
     rows = {r["id"]: r for r in read_jsonl(run_dir / "final.jsonl")}
     cases = []
-    for name in ("basic_skill", "multi_turn"):
-        cases.extend(read_jsonl(EVAL_ROOT / "datasets" / f"{name}.jsonl"))
+    for name in (
+        "basic_skill",
+        "multi_turn",
+        "abnormal_input",
+        "multi_intent",
+        "ambiguous_intent",
+        "long_dialogue",
+        "tool_call",
+    ):
+        path = EVAL_ROOT / "datasets" / f"{name}.jsonl"
+        if path.exists():
+            cases.extend(read_jsonl(path))
     cases = [c for c in cases if c["id"] in rows]
 
     run_ids = [

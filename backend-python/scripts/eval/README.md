@@ -6,10 +6,11 @@
 
 | 文件 | 作用 |
 |---|---|
-| `schema.py` | 统一用例格式与校验：`id/sceneCode/sceneName/datasetType/evalMode/userInput/conversationChain/expected/meta/source`；多轮可在每轮 `expected` 里写各自的 route/intent/tools |
+| `schema.py` | 统一用例格式与校验：`id/sceneCode/sceneName/datasetType/evalMode/userInput/conversationChain/expected/meta/source`；多轮可在每轮 `expected` 里写各自的 route/intent/tools/contains |
 | `convert.py` | 把现有评测资产转成 `quality/agent_eval/datasets/*.jsonl` 并生成 `registry.json` |
-| `graders.py` | 规则评分器：主指标通过判定 + 模块级诊断（路由/意图/工具）+ error-skip |
-| `runner.py` | 执行器：`--from-run` 复用已有运行；`--live` 实时运行购物类用例（并发 3、120s 超时、传输错误重试 2 次） |
+| `curated.py` | 阶段 2 手写评测集：异常输入 20、多意图 20、模糊意图 20、长对话 10 组×5 轮 |
+| `graders.py` | 规则评分器：主指标通过判定（购物类复用 `shopping.grade`；异常/多意图/模糊/长对话用规则）+ 模块级诊断（路由/意图/工具）+ error-skip |
+| `runner.py` | 执行器：`--from-run` 复用已有运行；`--live` 实时运行（购物类走旧 run，通用对话走 `run_chat_case`；并发、120s 超时、传输错误重试 2 次） |
 | `run_live.ps1` | 实时评测启动器（设置 DMXAPI/路由/协议环境变量） |
 | `report.py` | 生成质量/成本/性能三栏报告（含模块级诊断指标）到 `quality/agent_eval/runs/` |
 
@@ -18,19 +19,22 @@
 - **`expected` 选填**：用例只写自己能可靠判定的预期项（`route/intent/action/tools/cart/productPool/knowledge/contains/noProductRefs/forbidden/clarify/writeAllowed/statusCode`）；没填的项标 `not_applicable`，不进入对应指标的分母。
 - **主指标决定通过**：每种 `datasetType` 一个主指标（见 `schema.PRIMARY_METRIC`），其余指标只做诊断。
 - **路由错跳过下游指标**：路由与预期不一致时，意图/工具指标标 `skipped (route_mismatch)`，不计入分子分母，只在路由决策准确率里扣分。
-- **规则优先**：购物车终态、路由/意图、工具调用等用代码 grader；开放题完成度/忠实性留给后续 Judge。
+- **规则优先**：购物车终态、路由/意图、工具调用、异常/模糊/多意图/长对话先用规则 grader；开放题完成度/忠实性留给后续 Judge。
 
-## 当前覆盖（阶段 0/1 MVP）
+## 当前覆盖（阶段 0/1/2）
 
-| 数据集 | 条数 | 执行模式 | 主指标 |
-|---|---:|---|---|
-| basic_skill | 43 | E2E_REAL | task_completion |
-| multi_turn | 20 | E2E_REAL | multi_turn_completion |
-| intent | 131 | MODULE | intent_accuracy |
-| knowledge_qa | 100 | E2E_REAL | task_completion |
-| rag_retrieval | 300 | MODULE | recall_at_5 |
-| abnormal_input | 5 | E2E_REAL | abnormal_handling |
-| tool_call | 30 | E2E_MOCK | tool_call_accuracy |
+| 数据集 | 条数 | 执行模式 | 主指标 | 状态 |
+|---|---:|---|---|---|
+| basic_skill | 43 | E2E_REAL | task_completion | 购物类 30 条可实时跑；应答/图片待接 |
+| multi_turn | 20 | E2E_REAL | multi_turn_completion | 多轮加购 10 条可跑；记忆 10 条依赖 100 件库特定商品，暂未实时跑 |
+| intent | 131 | MODULE | intent_accuracy | 待接模块执行器 |
+| knowledge_qa | 100 | E2E_REAL | task_completion | 待接 |
+| rag_retrieval | 300 | MODULE | recall_at_5 | 待接 |
+| abnormal_input | 20 | E2E_REAL | abnormal_handling | 已实时跑 |
+| multi_intent | 20 | E2E_REAL | multi_intent_recognition | 已实时跑（规则代理：两个子意图关键词都覆盖） |
+| ambiguous_intent | 20 | E2E_REAL | clarification_rate | 已实时跑（规则代理：追问且未执行写操作） |
+| long_dialogue | 10 | E2E_REAL | memory_retention | 已实时跑（第 3/4/5 轮保留早期事实） |
+| tool_call | 30 | E2E_MOCK | tool_call_accuracy | 待接 `tool_diagnosis` / `order_diagnosis` 结果适配 |
 
 ## 用法
 
@@ -38,17 +42,20 @@
 .venv/Scripts/python.exe -X utf8 -m scripts.eval.convert
 .venv/Scripts/python.exe -X utf8 -m scripts.eval.report --bench-run parallel-tail-on
 .\scripts\eval\run_live.ps1 -Dataset basic_skill -Limit 3 -Label live-basic-smoke
+.\scripts\eval\run_live.ps1 -Dataset phase2 -Limit 0 -Label live-phase2-01 -Concurrency 4
 .venv/Scripts/python.exe -B -m pytest -q tests/test_eval_schema.py tests/test_eval_graders.py
 ~~~
 
 ## 当前结果（2026-12-27）
 
 - `parallel-tail-on` 30 条：任务 30/30；路由 30/30、意图 20/20、工具决策 30/30、工具调用 44/44 成功。
-- `live-basic-smoke` 3 条（实时）：3/3；路由/意图/工具全对，20 次调用 / 19,753 tokens / 0.01472 元，ttft 6963ms。
+- `live-basic-smoke` 3 条（实时）：3/3；20 次调用 / 19,753 tokens / 0.01472 元。
+- `live-phase2-01` 70 条（实时）：异常输入 20/20、模糊意图 17/20、多意图 12/20、长对话 6/10；719 次调用 / 716,597 tokens / 0.43775 元；ttft 6277/14063ms、message_end 10461/22265ms。
+  - 发现：模糊意图 amb-11/12 在购物车有两条商品时模型直接对两条执行了取消勾选/删除（目标解析回退信任模型所选条目的代价），未追问澄清。
+  - 多意图失败集中在跨服务组合（购物车+订单、导购+优惠券），单意图路由下无法同时调用两域工具。
 
 ## 待做
 
-- 阶段 2：补异常输入/多意图/模糊意图/长对话评测集（各 ≥20 条，长对话 ≥10 组），接记忆/工具模块
-- 阶段 3：Judge（单一职责、先推理后判断、正反例、结构化 JSON）与人工校准
+- 阶段 3：Judge（单一职责、先推理后判断、正反例、结构化 JSON）与人工校准；多意图/模糊意图规则代理升级
 - 阶段 4：评测集自动生成 + 人工审核入库
-- runner 扩展到意图/知识/检索/故障注入等非购物类数据集
+- 接 tool_call（`tool_diagnosis` / `order_diagnosis` 结果适配）、intent/rag 模块执行器、knowledge_qa 实时执行

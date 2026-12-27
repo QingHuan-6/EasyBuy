@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from scripts.bench import shopping
+from scripts.eval import curated
 from scripts.eval.schema import PRIMARY_METRIC, validate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -400,7 +401,11 @@ def build_all():
         "intent": intent_cases(),
         "knowledge_qa": knowledge_cases(),
         "rag_retrieval": rag_cases(),
-        "abnormal_input": no_inv,
+        # 旧 5 条 no_inventory 用例按 100 件库设计（5000 件评测库里有马桶），不混入统一异常集
+        "abnormal_input": curated.abnormal_cases(),
+        "multi_intent": curated.multi_intent_cases(),
+        "ambiguous_intent": curated.ambiguous_cases(),
+        "long_dialogue": curated.long_dialogue_cases(),
         "tool_call": tool_mock_cases(),
     }
     return datasets

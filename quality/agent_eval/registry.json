@@ -73,9 +73,45 @@
       "module": "e2e",
       "evalMode": "E2E_REAL",
       "primaryMetric": "abnormal_handling",
-      "count": 5,
+      "count": 20,
       "sources": [
-        "quality/data/eval/agent_no_inventory_cases.jsonl"
+        "scripts/eval/curated.py"
+      ]
+    },
+    {
+      "name": "multi_intent",
+      "file": "datasets/multi_intent.jsonl",
+      "datasetType": "multi_intent",
+      "module": "module",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "multi_intent_recognition",
+      "count": 20,
+      "sources": [
+        "scripts/eval/curated.py"
+      ]
+    },
+    {
+      "name": "ambiguous_intent",
+      "file": "datasets/ambiguous_intent.jsonl",
+      "datasetType": "ambiguous_intent",
+      "module": "module",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "clarification_rate",
+      "count": 20,
+      "sources": [
+        "scripts/eval/curated.py"
+      ]
+    },
+    {
+      "name": "long_dialogue",
+      "file": "datasets/long_dialogue.jsonl",
+      "datasetType": "long_dialogue",
+      "module": "module",
+      "evalMode": "E2E_REAL",
+      "primaryMetric": "memory_retention",
+      "count": 10,
+      "sources": [
+        "scripts/eval/curated.py"
       ]
     },
     {

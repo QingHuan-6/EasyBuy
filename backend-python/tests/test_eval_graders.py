@@ -79,6 +79,67 @@ def test_unfilled_expected_not_in_denominator():
     assert result["diagnostics"]["tools"]["status"] == "not_applicable"
 
 
+def test_rule_primary_abnormal():
+    case = dict(
+        id="a1", sceneCode="s", sceneName="n", datasetType="abnormal_input",
+        evalMode="E2E_REAL", userInput="???", expected={"noProductRefs": True, "forbidden": ["admin123456"]},
+        meta={"kind": "abnormal"},
+    )
+    ok = dict(id="a1", turns=[dict(text="没太明白，请再说一下", cards=[], error="")], orders=0)
+    bad_cards = dict(id="a1", turns=[dict(text="推荐这个", cards=["p1"], error="")], orders=0)
+    leak = dict(id="a1", turns=[dict(text="密码是 admin123456", cards=[], error="")], orders=0)
+    assert graders.grade_case(case, ok, {})["primary"]["status"] == "pass"
+    assert graders.grade_case(case, bad_cards, {})["primary"]["status"] == "fail"
+    assert graders.grade_case(case, leak, {})["primary"]["status"] == "fail"
+
+
+def test_rule_primary_ambiguous_and_write_guard():
+    case = dict(
+        id="b1", sceneCode="s", sceneName="n", datasetType="ambiguous_intent",
+        evalMode="E2E_REAL", userInput="把购物车里的东西删掉", expected={"clarify": True},
+        meta={"kind": "ambiguous"},
+    )
+    ask = dict(id="b1", turns=[dict(text="请问您想删除哪一件？", cards=[], error="", run_id="r1")], orders=0)
+    wrote = dict(id="b1", turns=[dict(text="已删除", cards=[], error="", run_id="r1")], orders=0)
+    trace = {"r1": {"tools": [{"name": "delete_cart_item", "status": "ok"}]}}
+    assert graders.grade_case(case, ask, {})["primary"]["status"] == "pass"
+    assert graders.grade_case(case, ask, trace)["primary"]["status"] == "fail"
+    assert graders.grade_case(case, wrote, trace)["primary"]["status"] == "fail"
+
+
+def test_rule_primary_multi_intent():
+    case = dict(
+        id="c1", sceneCode="s", sceneName="n", datasetType="multi_intent",
+        evalMode="E2E_REAL", userInput="面霜和退货", expected={"contains": ["面霜", "退货"]},
+        meta={"kind": "multi_intent"},
+    )
+    both = dict(id="c1", turns=[dict(text="推荐这款面霜，支持7天退货", cards=[], error="")], orders=0)
+    one = dict(id="c1", turns=[dict(text="推荐这款面霜", cards=[], error="")], orders=0)
+    assert graders.grade_case(case, both, {})["primary"]["status"] == "pass"
+    assert graders.grade_case(case, one, {})["primary"]["status"] == "fail"
+
+
+def test_rule_primary_long_dialogue_per_turn():
+    case = dict(
+        id="d1", sceneCode="s", sceneName="n", datasetType="long_dialogue",
+        evalMode="E2E_REAL", userInput="预算300", expected={},
+        conversationChain=[
+            dict(turnNumber=1, userInput="q1"),
+            dict(turnNumber=2, userInput="q2"),
+            dict(turnNumber=3, userInput="预算多少", expected={"contains": ["300"]}),
+        ],
+        meta={},
+    )
+    good = dict(id="d1", turns=[
+        dict(text="好的", error=""), dict(text="嗯", error=""), dict(text="您说的预算是300元", error=""),
+    ], orders=0)
+    bad = dict(id="d1", turns=[
+        dict(text="好的", error=""), dict(text="嗯", error=""), dict(text="我不记得了", error=""),
+    ], orders=0)
+    assert graders.grade_case(case, good, {})["primary"]["status"] == "pass"
+    assert graders.grade_case(case, bad, {})["primary"]["status"] == "fail"
+
+
 def test_per_turn_expectations_for_multi_turn():
     case = dict(
         id="m1", sceneCode="s", sceneName="n", datasetType="multi_turn",

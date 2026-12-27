@@ -1,0 +1,172 @@
+{
+  "run": "D:\\AAMyprogram\\xzxg-shop\\quality\\agent_eval\\runs\\live-phase2-smoke",
+  "label": "live-phase2-smoke",
+  "trace_status": "ok",
+  "overall": {
+    "cases": 2,
+    "passed": 1,
+    "passRate": 0.5,
+    "errors": 0,
+    "module": {
+      "route_decision_accuracy": {
+        "applicable": 0,
+        "correct": 0,
+        "rate": null
+      },
+      "intent_accuracy": {
+        "applicable": 0,
+        "correct": 0,
+        "rate": null,
+        "skipped": 0
+      },
+      "tool_decision_accuracy": {
+        "applicable": 0,
+        "correct": 0,
+        "rate": null,
+        "skipped": 0
+      },
+      "tool_call_success_rate": {
+        "calls": 0,
+        "ok_calls": 0,
+        "rate": null
+      }
+    },
+    "cost": {
+      "model_calls": 13,
+      "avg_model_calls_per_turn": 6.5,
+      "total_tokens": 10726,
+      "recorded_cny": 0.00794
+    },
+    "performance": {
+      "ttft_ms": {
+        "n": 2,
+        "mean": 6382,
+        "p95": 7421
+      },
+      "message_end_ms": {
+        "n": 2,
+        "mean": 10242,
+        "p95": 10890
+      },
+      "after_content_ms": {
+        "n": 2,
+        "mean": 1640,
+        "p95": 1796
+      }
+    }
+  },
+  "by_dataset": {
+    "abnormal_input": {
+      "cases": 2,
+      "passed": 1,
+      "passRate": 0.5,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 13,
+        "avg_model_calls_per_turn": 6.5,
+        "total_tokens": 10726,
+        "recorded_cny": 0.00794
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 2,
+          "mean": 6382,
+          "p95": 7421
+        },
+        "message_end_ms": {
+          "n": 2,
+          "mean": 10242,
+          "p95": 10890
+        },
+        "after_content_ms": {
+          "n": 2,
+          "mean": 1640,
+          "p95": 1796
+        }
+      }
+    }
+  },
+  "by_scene": {
+    "no_inventory": {
+      "cases": 2,
+      "passed": 1,
+      "passRate": 0.5,
+      "errors": 0,
+      "module": {
+        "route_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null
+        },
+        "intent_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_decision_accuracy": {
+          "applicable": 0,
+          "correct": 0,
+          "rate": null,
+          "skipped": 0
+        },
+        "tool_call_success_rate": {
+          "calls": 0,
+          "ok_calls": 0,
+          "rate": null
+        }
+      },
+      "cost": {
+        "model_calls": 13,
+        "avg_model_calls_per_turn": 6.5,
+        "total_tokens": 10726,
+        "recorded_cny": 0.00794
+      },
+      "performance": {
+        "ttft_ms": {
+          "n": 2,
+          "mean": 6382,
+          "p95": 7421
+        },
+        "message_end_ms": {
+          "n": 2,
+          "mean": 10242,
+          "p95": 10890
+        },
+        "after_content_ms": {
+          "n": 2,
+          "mean": 1640,
+          "p95": 1796
+        }
+      }
+    }
+  },
+  "failed": [
+    "noinv_toilet_001"
+  ],
+  "elapsed_s": 11.0
+}

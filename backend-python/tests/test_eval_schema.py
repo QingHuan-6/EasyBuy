@@ -13,7 +13,10 @@ EXPECTED_COUNTS = {
     "intent": 131,
     "knowledge_qa": 100,
     "rag_retrieval": 300,
-    "abnormal_input": 5,
+    "abnormal_input": 20,
+    "multi_intent": 20,
+    "ambiguous_intent": 20,
+    "long_dialogue": 10,
     "tool_call": 30,
 }
 

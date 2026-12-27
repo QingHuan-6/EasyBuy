@@ -1,8 +1,9 @@
-"""统一评测执行器（阶段 1）：实时运行购物类用例并生成报告，或复用已有运行结果。
+"""统一评测执行器（阶段 1/2）：实时运行用例并生成报告，或复用已有运行结果。
 
 用法（backend-python 目录）：
   python -X utf8 -m scripts.eval.runner --from-run parallel-tail-on
   python -X utf8 -m scripts.eval.runner --live --dataset basic_skill --limit 3 --label live-basic-smoke
+  python -X utf8 -m scripts.eval.runner --live --dataset phase2 --label live-phase2-01
 """
 
 import argparse
@@ -17,6 +18,7 @@ from scripts.eval import report
 ROOT = Path(__file__).resolve().parents[2]
 EVAL_ROOT = ROOT.parent / "quality/agent_eval"
 LIVE_KINDS = {"search", "multi", "cart"}
+PHASE2 = ("abnormal_input", "multi_intent", "ambiguous_intent", "long_dialogue")
 
 
 def read_jsonl(path):
@@ -28,14 +30,126 @@ def read_jsonl(path):
 
 
 def live_cases(dataset, limit):
-    rows = read_jsonl(EVAL_ROOT / "datasets" / f"{dataset}.jsonl")
-    rows = [
-        r
-        for r in rows
-        if (r.get("meta") or {}).get("kind") in LIVE_KINDS
-        and (r.get("meta") or {}).get("legacy")
-    ]
+    def load(name):
+        return read_jsonl(EVAL_ROOT / "datasets" / f"{name}.jsonl")
+
+    if dataset == "phase2":
+        rows = []
+        for name in PHASE2:
+            rows.extend(load(name))
+        # 记忆用例（multi_turn 中 kind=memory）依赖 100 件库的特定商品（玉兰油/薇诺娜），
+        # 在 5000 件评测库上首轮检索不到商品，暂不随 phase2 实时运行；其验证见 memory/V2、PERSISTENCE 报告。
+    elif dataset == "multi_turn":
+        rows = [
+            c
+            for c in load("multi_turn")
+            if (c.get("meta") or {}).get("kind") == "memory"
+            and (c.get("expected") or {}).get("contains")
+        ]
+    else:
+        rows = [
+            c
+            for c in load(dataset)
+            if (c.get("meta") or {}).get("kind") in LIVE_KINDS
+            and (c.get("meta") or {}).get("legacy")
+        ]
     return rows[:limit] if limit else rows
+
+
+def _state(aid):
+    from app.store.mysql import db
+
+    with db() as d:
+        cart = {
+            r["product_id"]: [r["quantity"], int(r["selected"])]
+            for r in d.all(
+                "select product_id,quantity,selected from cart_items where account_id=%s",
+                aid,
+            )
+        }
+        orders = d.one(
+            "select count(*) n from orders where account_id=%s", aid
+        )["n"]
+    return cart, orders
+
+
+async def run_chat_case(case):
+    """通用对话执行：单轮或多轮，共享 session，记录与旧 run.py 同口径的字段。"""
+    from app.conversation.sessions import sessions
+    from app.conversation.streaming import stream
+    from app.core.values import uid
+    from app.store.mysql import db
+    from scripts.bench.run import Meter
+
+    aid = uid("eval")
+    with db() as d:
+        d.insert(
+            "accounts",
+            account_id=aid,
+            username=aid,
+            password_hash="!",
+            display_name="统一评测",
+            role="user",
+        )
+        for pid in (case.get("meta") or {}).get("initial") or []:
+            d.insert(
+                "cart_items",
+                cart_item_id=uid("ci"),
+                account_id=aid,
+                product_id=pid,
+                sku_id="sku_" + pid,
+                quantity=1,
+                selected=1,
+            )
+    sid = sessions(aid, "", "POST", {}, {})["session_id"]
+    chain = case.get("conversationChain") or [
+        dict(turnNumber=1, userInput=case["userInput"])
+    ]
+    turns, orders = [], 0
+    for turn in chain:
+        model = Meter()
+        t0 = time.monotonic()
+        item = dict(
+            query=turn["userInput"],
+            cards=[],
+            text="",
+            ttft=None,
+            error="",
+            usage=model.usage,
+            roles=model.roles,
+        )
+        frames = await stream(
+            dict(account_id=aid, role="user", status="active"),
+            sid,
+            dict(content=turn["userInput"]),
+            model,
+        )
+        async for frame in frames:
+            e = json.loads(frame.split("data: ", 1)[1])
+            elapsed_ms = round((time.monotonic() - t0) * 1000)
+            if e.get("run_id"):
+                item["run_id"] = e["run_id"]
+            if e["type"] == "message_end":
+                item["message_end_ms"] = elapsed_ms
+            if e["type"] == "error":
+                item["error"] = e.get("code", "error")
+            if e["type"] == "text_delta" and (e.get("delta") or "").strip():
+                if item["ttft"] is None:
+                    item["ttft"] = elapsed_ms
+                item["last_content_ms"] = elapsed_ms
+                item["text"] += e["delta"]
+            part = e.get("part") or e.get("block") or {}
+            if part.get("type") == "product_card":
+                card = part["product"]
+                item["cards"].append(
+                    card.get("productId") or card.get("product_id")
+                )
+        item["ms"] = round((time.monotonic() - t0) * 1000)
+        item["cart"], orders = _state(aid)
+        turns.append(item)
+        if item["error"]:
+            break
+    return dict(id=case["id"], turns=turns, orders=orders)
 
 
 async def run_live(dataset, limit, label, concurrency=3):
@@ -48,23 +162,26 @@ async def run_live(dataset, limit, label, concurrency=3):
     setup()
     if not Meter().enabled:
         raise RuntimeError("缺少模型配置：需要 SHOP_LLM_PROVIDER=dmxapi 与 DMXAPI_API_KEY")
+    Meter.calls = -1000  # 放宽旧评测的单进程调用上限，跨数据集运行
     cases = live_cases(dataset, limit)
     if not cases:
-        raise RuntimeError(f"{dataset} 没有可实时运行的购物类用例")
+        raise RuntimeError(f"{dataset} 没有可实时运行的用例")
     out_dir = EVAL_ROOT / "runs" / label
     out_dir.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(concurrency)
 
     async def one(c):
+        legacy = (c.get("meta") or {}).get("legacy")
+        use_legacy = legacy and (c.get("meta") or {}).get("kind") in LIVE_KINDS
         async with sem:
             for attempt in range(3):
                 try:
-                    r = await asyncio.wait_for(run(c["meta"]["legacy"]), timeout=120)
-                    return r
+                    fn = run(legacy) if use_legacy else run_chat_case(c)
+                    return await asyncio.wait_for(fn, timeout=120)
                 except (asyncio.TimeoutError, OSError, httpx.HTTPError) as exc:
                     if attempt == 2:
                         return dict(
-                            id=c["id"], passed=False, turns=[], orders=0,
+                            id=c["id"], turns=[], orders=0,
                             error=type(exc).__name__,
                         )
                     await asyncio.sleep(2)
